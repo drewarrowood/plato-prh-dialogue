@@ -1,4 +1,14 @@
 # Ἀρχύτας ἢ περὶ τοῦ κοινοῦ μιμήματος
+## Editions & Witness Audits
+
+- **Preserved first edition (`v1-initial`):** Tag [`v1-initial`](https://github.com/drewarrowood/plato-prh-dialogue/tree/v1-initial) (commit `53b823f`) preserves the original dialogue, HTML, PDFs, and Lean 4 proofs intact before any witness-driven revisions.
+- **Audit 1 — Kurt Gödel (2026-12-11, revisions suggested):** Full audit in [`responses/2026-12-11-godel.md`](responses/2026-12-11-godel.md). Gödel recompiled both Lean files cleanly (23 theorems, zero `sorry`) and flagged four revisions for a future v2:
+  1. Open the primary Schilpp 1944 p. 137 text (*Russell's Mathematical Logic*) to restore the *classes* vs. *concepts* split, the irreducibility-to-sense-data clause, and the Russell (1940) foil.
+  2. Tighten `cave_wall_non_identifiability` beyond 1-D sign-flip (toward O(d) / Gram-matrix non-identifiability) or narrow Aporia V's prose, and engage Xin Li's 2026 JEPA vacuity (`arXiv:2611.16182`).
+  3. Narrow `empirical_vs_eternal_gap`'s framing and note its use of `Classical.choice` in Note §5.
+  4. Fix a duplicated "as recorded in `recent.md` §C" clause in English Aporia VI.
+- **Audit 2 — Aristotle:** Sent for review (in progress).
+
 ## *Archytas, or On the Common Likeness*
 
 A dialogue after the manner of Plato's *Parmenides*, on what is now called the **Platonic Representation Hypothesis**. It is written in the Attic Greek prose of the early-to-mid 4th century BC, with a faithful plain modern English translation beneath each section.
