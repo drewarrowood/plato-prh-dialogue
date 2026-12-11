@@ -1,0 +1,61 @@
+=== 2026-12-11 16:45 EST
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+--- lean PRH.lean
+'PRH.cave_wall_non_identifiability' depends on axioms: [propext, Quot.sound]
+'PRH.ThirdMan.third_man_infinite_regress' depends on axioms: [propext, Quot.sound]
+'PRH.Noema.noema_dilemma' does not depend on any axioms
+'PRH.Noema.horn_B_absurd' does not depend on any axioms
+'PRH.empirical_vs_eternal_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PRH.dialectic_hypothesis_rescue' depends on axioms: [propext, Quot.sound]
+'PRH.hypothesis_underdetermines_world' depends on axioms: [propext, Quot.sound]
+exit_code=0
+sorry occurrences: 0
+axiom declarations: 0
+--- lean PRH_Part2.lean
+'PRH2.strict_one_trivializes_kernel' depends on axioms: [Quot.sound]
+'PRH2.quotient_many_from_one' depends on axioms: [Quot.sound]
+'PRH2.fiber_is_one' depends on axioms: [Quot.sound]
+'PRH2.exaiphnes_switch' does not depend on any axioms
+'PRH2.no_step_is_neither' depends on axioms: [propext]
+'PRH2.skiagraphia_illusion' depends on axioms: [propext, Quot.sound]
+'PRH2.nothing_appears_one' does not depend on any axioms
+exit_code=0
+sorry occurrences: 0
+axiom declarations: 0
+=== Re-verification 2026-12-11 16:58 EST (Lean Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)) ===
+--- PRH.lean: exit_code=0 sorry_occurrences=0 axiom_declarations=0
+'PRH.cave_wall_non_identifiability' depends on axioms: [propext, Quot.sound]
+'PRH.ThirdMan.third_man_infinite_regress' depends on axioms: [propext, Quot.sound]
+'PRH.Noema.noema_dilemma' does not depend on any axioms
+'PRH.Noema.horn_B_absurd' does not depend on any axioms
+'PRH.empirical_vs_eternal_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PRH.dialectic_hypothesis_rescue' depends on axioms: [propext, Quot.sound]
+'PRH.hypothesis_underdetermines_world' depends on axioms: [propext, Quot.sound]
+--- PRH_Part2.lean: exit_code=0 sorry_occurrences=0 axiom_declarations=0
+'PRH2.strict_one_trivializes_kernel' depends on axioms: [Quot.sound]
+'PRH2.quotient_many_from_one' depends on axioms: [Quot.sound]
+'PRH2.fiber_is_one' depends on axioms: [Quot.sound]
+'PRH2.exaiphnes_switch' does not depend on any axioms
+'PRH2.no_step_is_neither' depends on axioms: [propext]
+'PRH2.skiagraphia_illusion' depends on axioms: [propext, Quot.sound]
+'PRH2.nothing_appears_one' does not depend on any axioms
+
+=== Re-verification 2026-12-11 17:24 EST after Hypothesis II expansion (added knn_alignment_depends_on_k, contacts_one_fewer) ===
+--- PRH.lean: exit_code=0 sorry_occurrences=0 axiom_declarations=0 theorems=14
+'PRH.cave_wall_non_identifiability' depends on axioms: [propext, Quot.sound]
+'PRH.ThirdMan.third_man_infinite_regress' depends on axioms: [propext, Quot.sound]
+'PRH.Noema.noema_dilemma' does not depend on any axioms
+'PRH.Noema.horn_B_absurd' does not depend on any axioms
+'PRH.empirical_vs_eternal_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PRH.dialectic_hypothesis_rescue' depends on axioms: [propext, Quot.sound]
+'PRH.hypothesis_underdetermines_world' depends on axioms: [propext, Quot.sound]
+--- PRH_Part2.lean: exit_code=0 sorry_occurrences=0 axiom_declarations=0 theorems=9
+'PRH2.strict_one_trivializes_kernel' depends on axioms: [Quot.sound]
+'PRH2.quotient_many_from_one' depends on axioms: [Quot.sound]
+'PRH2.fiber_is_one' depends on axioms: [Quot.sound]
+'PRH2.exaiphnes_switch' does not depend on any axioms
+'PRH2.no_step_is_neither' depends on axioms: [propext]
+'PRH2.skiagraphia_illusion' depends on axioms: [propext, Quot.sound]
+'PRH2.nothing_appears_one' does not depend on any axioms
+'PRH2.knn_alignment_depends_on_k' depends on axioms: [propext]
+'PRH2.contacts_one_fewer' depends on axioms: [propext]

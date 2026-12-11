@@ -1,0 +1,14 @@
+# Huh, Cheung, Wang, Isola (2024) — verified facts (fetched 2026-12-11 ~16:40 America/New_York)
+Sources fetched: https://arxiv.org/abs/2405.07987 (abs page), arxiv PDF (refs/huh2024.pdf -> huh2024.txt), arxiv HTML (refs/huh.html).
+- Authors (arXiv metadata): Minyoung Huh, Brian Cheung, Tongzhou Wang, Phillip Isola (MIT; "Equal contribution"* per PDF).
+- Venue (PDF footer): "Proceedings of the 41st International Conference on Machine Learning, Vienna, Austria. PMLR 235, 2024."
+- Thesis (PDF p.1): "Neural networks, trained with different objectives on different data and modalities, are converging to a shared statistical model of reality in their representation spaces."
+- Fig. 1: Images (X) and text (Y) are projections of a common underlying reality (Z).
+- Definitions (Sec. 2 Preliminaries): representation f : X -> R^n; kernel K(xi,xj) = <f(xi), f(xj)>; kernel-alignment metric m : K x K -> R (examples: CKA, SVCCA, nearest-neighbor metrics).
+- Experiments use a mutual nearest-neighbor metric: "mean intersection of the k-nearest neighbor sets induced by two kernels, K1 and K2, normalized by k" (Appendix A). Appendix: CKNNA (Centered Kernel Nearest-Neighbor Alignment); with k = 1024 recovers CKA.
+- Name: "platonic representation" in reference to Plato's Allegory of the Cave (cites "Plato. Republic. c. 375 BC."); "The training data for our algorithms are shadows on the cave wall".
+- Related: "convergent realism" (Newton-Smith, Putnam...), "Anna Karenina scenario" (Bansal et al. 2021).
+- Sec. 3 mechanisms: Multitask Scaling Hypothesis ("There are fewer representations that are competent for N tasks than there are for M < N tasks..."; cf. Contravariance principle, Cao & Yamins 2024); Capacity Hypothesis ("Bigger models are more likely to converge to a shared representation than smaller models."); Simplicity Bias Hypothesis ("Deep networks are biased toward finding simple fits to the data, and the bigger the model, the stronger the bias...").
+- Sec. 4 idealized world: bijective observation functions; contrastive learners converge to a representation whose kernel is K_PMI (pointwise mutual information) up to a constant.
+- Sec. 6 counterexamples/limitations: different modalities may contain different information (Molyneux; eclipse; "I believe in the freedom of speech"); math argument "only strictly holds for bijective projections of Z"; not all representations converging (robotics); sociological bias / hardware lottery; special-purpose intelligences might not converge; how to measure alignment is debated; "Lots left to explain": cross-modal alignment "only reaches a score of 0.16" (max 1), left as open question.
+- Cross-modal metric (arXiv HTML appendix): "we use k = 10 nearest neighbors over 1024 samples from WIT (Wikipedia-based Image Text; Srinivasan et al. (2021))".
