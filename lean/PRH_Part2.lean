@@ -1,6 +1,13 @@
 /-
-  PRH_Part2.lean — formal companions to Part II (the gymnastic exercise) of the dialogue
-  on the Platonic Representation Hypothesis. Lean 4 core only; no placeholders, no custom axioms.
+  PRH_Part2.lean — v2: formal companions to Part II (the gymnastic exercise) of the dialogue
+  on the Platonic Representation Hypothesis. Lean 4.36.0 core only; no sorry, no admit,
+  no native_decide, no custom axioms.
+
+  v2 changes (after Aristotle's audit §3.3–3.4 and Gödel's §1.4):
+  * knn_alignment_depends_on_k now varies the integer neighbour count k (k = 1 vs k = 2) on an
+    explicit four-point dataset with strictly ordered distances; v1's radius theorem is kept
+    under its honest name radius_neighbourhood_depends_on_r.
+  * Every theorem with hypotheses has an in-file witness that the hypotheses can hold.
 -/
 
 namespace PRH2
@@ -28,6 +35,10 @@ theorem strict_one_trivializes_kernel {X V R : Type} (hV : ∀ a b : V, a = b)
     show inner (φ₁ x) (φ₁ y) = inner (φ₁ x') (φ₁ y')
     rw [hV (φ₁ x) (φ₁ x'), hV (φ₁ y) (φ₁ y')]
 
+/-- Witness: the hypothesis "V is a point" holds for V = Unit, so the theorem is not vacuous. -/
+example : (∀ a b : Unit, a = b) ∧ ∃ φ₁ φ₂ : Nat → Unit, K (fun _ _ => (0:Nat)) φ₁ = K (fun _ _ => 0) φ₂ :=
+  ⟨fun _ _ => rfl, ⟨fun _ => (), fun _ => (), rfl⟩⟩
+
 /-! ## Hypotheses II–III (Parm. 142b–155e, 157b–159b): one in the quotient, many in the fibres -/
 
 /-- The sameness induced by a projection π ("having the same common likeness"). -/
@@ -50,6 +61,9 @@ theorem fiber_is_one {X C : Type} (π : X → C) (a : X) :
     ∀ u : {x // π x = π a}, Quotient.mk (fiberSetoid π) u.1 = Quotient.mk (fiberSetoid π) a :=
   fun u => Quotient.sound u.2
 
+/-- Witness: halving on ℕ sends 0 and 1 to one class, so quotient_many_from_one has content. -/
+example : (0:Nat) ≠ 1 ∧ (fun n : Nat => n / 2) 0 = (fun n : Nat => n / 2) 1 := by decide
+
 /-! ## The Instant, τὸ ἐξαίφνης (Parm. 155e–157b) -/
 
 /-- **exaiphnes_switch.** If a training-indexed property is false at step 0 and true at step N,
@@ -67,6 +81,9 @@ theorem exaiphnes_switch (f : Nat → Bool) :
     | true =>
       obtain ⟨n, hn, h1, h2⟩ := ih h0 hfN
       exact ⟨n, Nat.lt_succ_of_lt hn, h1, h2⟩
+
+/-- Witness: a switch that turns on at step 3 satisfies the hypotheses of exaiphnes_switch. -/
+example : (fun n => decide (3 ≤ n)) 0 = false ∧ (fun n => decide (3 ≤ n)) 5 = true := by decide
 
 /-- No step is both: at every step the property is either false or true, never "neither". -/
 theorem no_step_is_neither (f : Nat → Bool) (n : Nat) : f n = false ∨ f n = true := by
@@ -124,22 +141,64 @@ theorem nothing_appears_one {X : Type} (one appearsOne : X → Prop)
   obtain ⟨y, hy⟩ := hreq x hx
   exact hnone y hy
 
-/-! ### Contact (ἅψις, Parm. 148d–149d) and neighbourhood alignment depending on the scale
+/-- Witness for nothing_appears_one: its two hypotheses hold together (empty "one", empty
+    "appears one"), so the theorem is not vacuous; it remains modus tollens and is graded so. -/
+example : ∃ one appearsOne : Nat → Prop, (∀ x, appearsOne x → ∃ y, one y) ∧ (∀ y, ¬ one y) :=
+  ⟨fun _ => False, fun _ => False, fun _ h => h.elim, fun _ h => h⟩
 
-Two machines' dissimilarity measures `d₁ d₂` on three items. "Neighbours at
-radius r" means `d i j ≤ r`. At radius 0 the two machines agree on every pair
-(each item touches only itself); at radius 1 they disagree on some pair. So any
-verdict of "agreement of neighbourhoods" is relative to the chosen scale. -/
+/-! ### Contact (ἅψις, Parm. 148d–149d): neighbourhoods by radius (v1, renamed) -/
 
 def d₁ (i j : Fin 3) : Nat := if i.val ≤ j.val then j.val - i.val else i.val - j.val
 def d₂ (i j : Fin 3) : Nat := if i = j then 0 else 2
-
 def nbr (d : Fin 3 → Fin 3 → Nat) (r : Nat) (i j : Fin 3) : Bool := decide (d i j ≤ r)
 
-theorem knn_alignment_depends_on_k :
+/-- **radius_neighbourhood_depends_on_r** (v1's misnamed knn theorem): the verdict of
+    radius-neighbourhood agreement depends on the radius r. -/
+theorem radius_neighbourhood_depends_on_r :
     (∀ i j : Fin 3, nbr d₁ 0 i j = nbr d₂ 0 i j) ∧
     (∃ i j : Fin 3, nbr d₁ 1 i j ≠ nbr d₂ 1 i j) := by
   refine ⟨by decide, ⟨0, 1, by decide⟩⟩
+
+/-! ### Mutual k-nearest neighbours with integer k (Huh et al. §2; Koepke et al. 2026)
+
+Four items 0–3. Machine A places them on a line at 0, 1, 3, 7 (A i j = |pᵢ − pⱼ|). Machine B
+measures dissimilarity by the table below. In every row the distances to the other items are
+strictly ordered, so "the k nearest" is well defined (no ties). j is among the k nearest
+neighbours of i iff j ≠ i and fewer than k other items are strictly nearer to i than j is. -/
+
+def pos : Nat → Int
+  | 0 => 0 | 1 => 1 | 2 => 3 | _ => 7
+def distA (i j : Nat) : Nat := (pos i - pos j).natAbs
+def distB : Nat → Nat → Nat
+  | 0, 1 => 2 | 1, 0 => 2 | 0, 2 => 10 | 2, 0 => 10 | 0, 3 => 6 | 3, 0 => 6
+  | 1, 2 => 4 | 2, 1 => 4 | 1, 3 => 12 | 3, 1 => 12 | 2, 3 => 5 | 3, 2 => 5
+  | _, _ => 0
+
+def items : List Nat := [0, 1, 2, 3]
+
+/-- Strict ordering: in each row the distances to the three other items are pairwise distinct. -/
+def strictRows (d : Nat → Nat → Nat) : Bool :=
+  items.all fun i => items.all fun j => items.all fun l =>
+    (i == j || i == l || j == l) || d i j != d i l
+
+/-- The k nearest neighbours of i (rank-based, as in mutual k-NN). -/
+def knn (d : Nat → Nat → Nat) (k i : Nat) : List Nat :=
+  items.filter fun j => j != i && decide ((items.filter fun l => l != i && decide (d i l < d i j)).length < k)
+
+/-- Overlap |kNN_A(i) ∩ kNN_B(i)|, summed over the four items (the mutual k-NN numerator). -/
+def overlap (k : Nat) : Nat :=
+  (items.map fun i => ((knn distA k i).filter fun j => (knn distB k i).contains j).length).foldr (· + ·) 0
+
+/-- **knn_alignment_depends_on_k.** With strictly ordered distances, at k = 1 the two machines'
+    nearest-neighbour lists coincide for every item (overlap 4 of 4: mutual-kNN score 1), while at
+    k = 2 they differ (overlap 5 of 8: score 5/8). Same data, same machines; only k changed. -/
+theorem knn_alignment_depends_on_k :
+    strictRows distA = true ∧ strictRows distB = true ∧
+    (∀ i ∈ items, knn distA 1 i = knn distB 1 i) ∧
+    (∃ i ∈ items, knn distA 2 i ≠ knn distB 2 i) ∧
+    overlap 1 = 4 ∧ overlap 2 = 5 ∧
+    knn distA 2 0 = [1, 2] ∧ knn distB 2 0 = [1, 3] := by
+  refine ⟨by decide, by decide, by decide, ⟨0, by decide, by decide⟩, by decide, by decide, by decide, by decide⟩
 
 /-- Parm. 149c: in a row of `n+1` items touching only in sequence, the contacts
 are always one fewer than the items. -/
@@ -148,6 +207,7 @@ theorem contacts_one_fewer (n : Nat) : ((List.range (n+1)).zip (List.range (n+1)
 
 end PRH2
 
+
 #print axioms PRH2.strict_one_trivializes_kernel
 #print axioms PRH2.quotient_many_from_one
 #print axioms PRH2.fiber_is_one
@@ -155,5 +215,6 @@ end PRH2
 #print axioms PRH2.no_step_is_neither
 #print axioms PRH2.skiagraphia_illusion
 #print axioms PRH2.nothing_appears_one
+#print axioms PRH2.radius_neighbourhood_depends_on_r
 #print axioms PRH2.knn_alignment_depends_on_k
 #print axioms PRH2.contacts_one_fewer

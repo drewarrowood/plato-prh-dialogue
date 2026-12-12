@@ -793,15 +793,23 @@ theorem fiber_is_one {X C : Type} (π : X → C) (a : X) :
 
 **ΘΕ.** Ἐν ἡμῖν πάντα.
 
-**ΑΡ.** Καὶ τοῦτο, ὦ ξένε, τῷ ὀργάνῳ ἐδοκίμασα, ἐπὶ τριῶν μόνον πραγμάτων. δύο μηχανὰς ἔθηκα, καὶ τὸ ἐγγὺς ὡρισάμην διαστήματι ἀντὶ ἀριθμοῦ γειτόνων· ἐν μὲν τῷ σμικροτάτῳ διαστήματι πάντα ὁμολογοῦσιν, ὅτι ἕκαστον ἑαυτοῦ μόνου ἅπτεται· ἐν δὲ τῷ μείζονι ἤδη διαφωνοῦσιν.
+**ΑΡ.** Καὶ τοῦτο, ὦ ξένε, τῷ ὀργάνῳ ἐδοκίμασα, νῦν δὲ ὀρθότερον ἢ πρότερον. πρότερον μὲν γὰρ τὸ ἐγγὺς διαστήματι ὡρισάμην, καὶ οὐκ ἀριθμῷ γειτόνων, ὥστε τὸ ὄνομα ψευδῶς ἔφερεν· νῦν δὲ τέτταρα πράγματα καὶ δύο μηχανὰς ἔθηκα, ὧν ἑκατέρα τὰ ἀφ' ἑκάστου διαστήματα πάντα ἄνισα ἔχει, καὶ τοὺς ἐγγυτάτους ἀριθμῷ ὡρισάμην. ἑνὸς μὲν οὖν ἑκάστῳ γείτονος ληφθέντος πάντα ὁμολογοῦσι, δυοῖν δὲ ληφθέντοιν ἐν τρισὶ τῶν τεττάρων διαφωνοῦσι, καὶ ἡ ὁμολογία ἀπὸ τοῦ ὅλου εἰς πέντε ὀγδόας πίπτει. τὰ μὲν πράγματα τὰ αὐτά, αἱ δὲ μηχαναὶ αἱ αὐταί· μόνος δὲ ὁ τῶν γειτόνων ἀριθμὸς μετεβλήθη.
 
 ```lean
--- lean/PRH_Part2.lean (verified; axioms: propext only)
-def nbr (d : Fin 3 → Fin 3 → Nat) (r : Nat) (i j : Fin 3) : Bool := decide (d i j ≤ r)
+-- lean/PRH_Part2.lean (v2; axioms: propext, Classical.choice, Quot.sound — from decide on List lemmas)
+-- j ∈ kNN(i) iff j ≠ i and fewer than k other items are strictly nearer to i than j is
+def knn (d : Nat → Nat → Nat) (k i : Nat) : List Nat :=
+  items.filter fun j => j != i && decide ((items.filter fun l => l != i && decide (d i l < d i j)).length < k)
 
 theorem knn_alignment_depends_on_k :
-    (∀ i j : Fin 3, nbr d₁ 0 i j = nbr d₂ 0 i j) ∧
-    (∃ i j : Fin 3, nbr d₁ 1 i j ≠ nbr d₂ 1 i j)
+    strictRows distA = true ∧ strictRows distB = true ∧        -- no ties in any row
+    (∀ i ∈ items, knn distA 1 i = knn distB 1 i) ∧              -- k = 1: full agreement
+    (∃ i ∈ items, knn distA 2 i ≠ knn distB 2 i) ∧              -- k = 2: disagreement
+    overlap 1 = 4 ∧ overlap 2 = 5 ∧                              -- scores 4/4 vs 5/8
+    knn distA 2 0 = [1, 2] ∧ knn distB 2 0 = [1, 3]
+
+theorem radius_neighbourhood_depends_on_r :                    -- v1's theorem, honestly renamed
+    (∀ i j : Fin 3, nbr d₁ 0 i j = nbr d₂ 0 i j) ∧ (∃ i j : Fin 3, nbr d₁ 1 i j ≠ nbr d₂ 1 i j)
 
 theorem contacts_one_fewer (n : Nat) :
     ((List.range (n+1)).zip (List.range (n+1)).tail).length = n
@@ -851,7 +859,7 @@ theorem contacts_one_fewer (n : Nat) :
 
 **THE.** All in us.
 
-**AR.** I tested this too in the instrument, stranger, on only three things. I set up two machines, and defined nearness by a distance instead of a number of neighbours. At the smallest distance they agree on everything, since each touches only itself; at a larger one they already disagree. [*The Lean model uses a radius as a stand-in for k; it shows only that the verdict depends on the chosen scale, not anything about Huh et al.'s actual numbers. `#print axioms`: propext.*]
+**AR.** I tested this too in the instrument, stranger, and more correctly now than before. Before, I defined nearness by a distance and not by a number of neighbours, so the name was false. Now I set up four things and two machines, each of which has all its distances from each thing unequal, and I defined the nearest by number. When one neighbour is taken for each, they agree on everything; when two are taken, they disagree on three of the four, and the agreement falls from the whole to five eighths. The things are the same, the machines the same; only the number of neighbours was changed. [*v2: `knn_alignment_depends_on_k` now varies the integer k (1 vs 2) on an explicit dataset with strictly ordered distances (mutual-kNN score 1 vs 5/8); v1's radius theorem is kept as `radius_neighbourhood_depends_on_r`, after Aristotle §3.3. This is a toy; it does not reproduce Koepke et al.'s gallery-densification result.*]
 
 **STR.** And what does the second theorem mean?
 
@@ -982,7 +990,7 @@ theorem contacts_one_fewer (n : Nat) :
 
 **ΞΕ.** Ἔτι δὴ καὶ τὸν ἄνδρα ἐκεῖνον τὸν ἀριθμητικὸν ἀναλάβωμεν, ὦ Ἀρχύτα, ὅπως μὴ ἀδικῶμεν αὐτὸν ἀπόντα. ἆρα ἐκεῖνος ἔλεγεν ὅτι τὰ μαθήματα ἐκ τῆς τῶν πολλῶν ἀνθρώπων ὁμολογίας ἔστιν, ἢ ἄλλο τι;
 
-**ΑΡ.** Οὐδαμῶς ἐκ τῆς ὁμολογίας, ὦ ξένε, ἀλλ' ὅτι ἀναγκαῖα πρὸς τὴν τῶν μαθημάτων σύστασιν, ὥσπερ τὰ σώματα πρὸς τὴν τῶν αἰσθήσεων ἐξήγησιν.
+**ΑΡ.** Οὐδαμῶς ἐκ τῆς ὁμολογίας, ὦ ξένε, ἀλλ' ὅτι τά τε πλήθη καὶ αἱ ποιότητες ἀναγκαῖα πρὸς ἱκανὴν τῶν μαθημάτων σύστασιν, ὥσπερ τὰ σώματα πρὸς ἱκανὸν τῶν αἰσθήσεων λόγον, καὶ ὅτι τὰ περὶ αὐτῶν λεγόμενα οὐχ ἑρμηνεύεται ὡς περὶ τῶν δεδομένων.
 
 **ΞΕ.** Ὁ μὲν οὖν τοιαῦτα λέγων τὸ ὂν οὐκ ἐκ τῆς ὁμολογίας τίθησιν, ἀλλὰ τὴν ὁμολογίαν ἐκ τοῦ ὄντος, εἴπερ ἄρα, ἐξηγεῖται. ἐκεῖνοι δὲ τοῦ γράμματος τοὐναντίον· ἐκ τῆς ὁμολογίας τῶν μηχανῶν συμπεραίνονται ὅτι ἔστι τι κοινόν. ἆρ' οὖν ἡ αὐτὴ ὁδός;
 
@@ -1030,7 +1038,7 @@ theorem contacts_one_fewer (n : Nat) :
 
 **STR.** Let us also take up again that man of numbers, Archytas, so as not to wrong him in his absence. Did he say that mathematical objects exist because of the agreement of many people, or something else?
 
-**AR.** Not at all because of agreement, stranger, but because they are necessary for the constitution of mathematics, as bodies are for the explanation of perceptions. [*Gödel's 1944 analogy (Schilpp 1944, p. 137) as recorded in `/workspace/plato-seed/recent.md` §C; Schilpp not opened this session. Archytas reports a modern mathematician; he is not made Plato's pupil.*]
+**AR.** Not at all because of agreement, stranger, but because pluralities and properties are necessary for a satisfactory system of mathematics, as bodies are for a satisfactory account of perceptions, and because what is said of them cannot be interpreted as said of the data. [*Gödel 1944 (Schilpp, p. 137), opened for v2: classes as "pluralities of things", concepts as "properties and relations of things", and the irreducibility to the "data". Archytas reports a modern mathematician; he is not made Plato's pupil.*]
 
 **STR.** Whoever says such things, then, does not posit what-is on the strength of agreement; rather he explains agreement, if at all, from what-is. The men of the writing do the opposite: from the machines' agreement they conclude that there is something common. Is it the same road?
 
@@ -1310,7 +1318,7 @@ theorem no_step_is_neither (f : Nat → Bool) (n : Nat) : f n = false ∨ f n = 
 
 **ΞΕ.** «πρῶτον μὲν ἄρα γνωστόν τι λέγει, ἔπειτα ἕτερον τῶν ἄλλων» (*Parm.* 160c). καὶ τοῦτο ἐκεῖνο ἂν εἴη, ὦ Θεαίτητε, ὃ μετριώτεροί τινες ἐν τῷ αὐτῷ ὀνείρατι λέγουσιν, ὡς ὁ Ἀρχύτας ἔφη· ὅτι τὸ κοινὸν οὐκ ἔστι μὲν ὥσπερ τὰ ὄντα, οὐδὲ ὡς εἶδος χωρὶς ὑπάρχον, ἀλλὰ λέγεται ὡς πέρας τι, πρὸς ὃ βλέπουσιν αἱ μετρήσεις, οὐδέποτε δὲ ἀφικνοῦνται. ἢ οὐχ οὕτως, ὦ Ἀρχύτα;
 
-**ΑΡ.** Οὕτως. οἱ μὲν γὰρ λέγουσι πέρας τι τοῦ πλήθους, ὥσπερ ὅ τι ἂν ἀεὶ πλειόνων ληφθέντων ἐγγύτερον γίγνοιτο, οἱ δὲ οἷον σκοπόν, οὗ ἕνεκα μετροῦσιν, κἂν μὴ ᾖ. [*Gaps: "statistical limit" and "regulative ideal" — the latter a much later philosopher's phrase — have no Attic words; "a limit of the multitude" and "a target for whose sake one measures" describe them.*]
+**ΑΡ.** Οὕτως. οἱ μὲν γὰρ λέγουσι πέρας τι τοῦ πλήθους, ὥσπερ ὅ τι ἂν ἀεὶ πλειόνων ληφθέντων ἐγγύτερον γίγνοιτο, οἱ δὲ οἷον σκοπόν, οὗ ἕνεκα μετροῦσιν, κἂν μὴ ᾖ. [*Gaps: "statistical limit" and "regulative ideal" — the latter a much later philosopher's phrase — have no Attic words; "a limit of the multitude" and "a target for whose sake one measures" describe them.*] [*v2: this "limit" reading answers Huh et al.'s "convergence with scale" (§3). It is not Gröger, Wen, Brbić's result, which v1 wrongly filed here; see "Hypothesis V, continued: the common thing in the things" below.*]
 
 **ΞΕ.** Πρῶτον μὲν τοίνυν αὐτῷ τοῦτο ὑπάρχειν δεῖ, εἶναι αὐτοῦ ἐπιστήμην, «ἢ μηδὲ ὅτι λέγεται γιγνώσκεσθαι, ὅταν τις εἴπῃ ἓν εἰ μὴ ἔστιν» (*Parm.* 160d). οὐκοῦν καὶ τὰ ἄλλα ἕτερα αὐτοῦ εἶναι, ἢ μηδὲ ἐκεῖνο ἕτερον τῶν ἄλλων λέγεσθαι;
 
@@ -1480,6 +1488,47 @@ theorem no_step_is_neither (f : Nat → Bool) (n : Nat) : f n = false ∨ f n = 
 **THE.** Your name, stranger? But the name isn't yours; it is the man's after whom they named the writing.
 
 **STR.** Not mine, Theaetetus, nor yours, but the argument's, which none of us owns. Now let us go on to the sixth.
+
+---
+#### Ὑπόθεσις πέμπτη, ἔτι: τὸ κοινὸν ἐν τοῖς πράγμασιν — Hypothesis V, continued: the common thing in the things (Gröger's "Aristotelian view"; cf. *Parm.* 131a–c; *Rep.* VII 527b)
+
+**ΑΡ.** Ἄλλοι δέ τινες ἐν τῷ ὀνείρατι, ὦ ξένε, οὐ πέρας τι μέλλον ἔφασαν εἶναι τὸ κοινόν, ἀλλὰ παρὸν ἤδη ἐν τοῖς πράγμασιν. ἀφελόντες γὰρ τὰ τῷ τυχόντι ἀποβαίνοντα, τὴν μὲν τοῦ ὅλου σχήματος ὁμολογίαν σχεδὸν ἀφανισθεῖσαν ηὗρον, τὴν δὲ τοῦ τίς τίνι γείτων μένουσαν· καὶ τὸν λόγον αὐτῶν ἀπὸ τοῦ Σταγειρίτου ἐπωνόμασαν. ἕτεροι δὲ καὶ τούτους ἤλεγξαν, ὡς οὐκ ὀρθῶς τὸ μέγιστον ἐκ πολλῶν τάξεων λαμβάνοντας πρὶν τὰ τυχόντα ἀφαιρεῖν.
+
+**ΞΕ.** Τοῦτο δὴ οὐκ ἐν τῇ πέμπτῃ ὑποθέσει θετέον, ὦ Ἀρχύτα, ὡς πρότερον ἐποιήσαμεν. οὐ γὰρ λέγουσι μὴ εἶναι τὸ κοινόν, οὐδὲ μέλλειν, ἀλλ' ἐνεῖναι τοῖς καθ' ἕκαστα. ἐκείνου ἄρα τοῦ λόγου ἐστίν, ἐν ᾧ τὸ ἓν ἐν τοῖς ἄλλοις ἔνεστι, καὶ ὑπέχειν δεῖ αὐτὸν τὴν αὐτὴν βάσανον, τὴν τοῦ ἱστίου.
+
+**ΘΕ.** Πῶς λέγεις;
+
+**ΞΕ.** Εἰ ἐν ἑκάστῃ μηχανῇ ἔνεστιν ἡ τῶν γειτόνων τάξις, πότερον ὅλη ἐν ἑκάστῃ ἢ μέρος; εἰ μὲν μέρος, ἃ ἤδη ἠκούσαμεν· εἰ δὲ ὅλη, τίς ἡ μία αὕτη, ἣ ἐν πολλοῖς καὶ χωρὶς οὖσιν ὅλη ἔνεστιν; ἢ οὐ μία, ἀλλὰ πολλαὶ ὅμοιαι, καὶ πάλιν ἡ ὁμοιότης ζητεῖ ἐφ' ᾧ;
+
+**ΘΕ.** Πάλιν, ὡς ἔοικεν, εἰς τὸν τρίτον ἄνθρωπον.
+
+**ΑΡ.** Ἀλλὰ καὶ περὶ τοῦ ἰατροῦ, ὦ ξένε, ὃν ὀλίγον πρότερον εἶπες, ὁ Σταγειρίτης ἐπιλαμβάνεται. ἑαυτοῦ γὰρ αὐτόν φησιν εἶναι μᾶλλον ἢ σόν. τὴν γὰρ ὑγίειαν εἶναι τὸν ἐν τῇ ψυχῇ τοῦ ἰατροῦ λόγον καὶ τὴν ἐπιστήμην, καὶ ὑγίειαν ἐξ ὑγιείας γίγνεσθαι, τὴν ἄνευ ὕλης τὴν ἐν ὕλῃ ποιοῦσαν· καὶ τὸν ἰατρὸν οὐκ αὐτὴν τὴν ὑγίειαν σκοπεῖν, ἀλλὰ τὴν ἀνθρώπου, μᾶλλον δὲ τὴν τοῦδε· καθ' ἕκαστον γὰρ ἰᾶσθαι.
+
+**ΞΕ.** Πολλὰ τούτων ὁμολογῶ, ὦ Ἀρχύτα. καὶ γὰρ ἐγὼ πλέον ἔλεγον ἢ ἔδει, ὡς οὐκ ὂν τὸ οὗ ἕνεκα ὁ ἰατρὸς ἰᾶται· ἐν γὰρ τῇ ψυχῇ αὐτοῦ ἔστιν ὁ λόγος, καὶ τοῦτο ὀρθῶς λέγει. ἀλλ' ἐρώμεθα αὐτόν· ὁ ἐν τῇ ψυχῇ λόγος πότερον ἀληθής ἐστιν ἢ ψευδής; εἰ γὰρ δύο ἰατροὶ ἐναντίους λόγους περὶ ὑγιείας ἔχοιεν, ἀμφότεροι μὲν ἐν τῇ ψυχῇ ἔχοιεν ἄν, ὁ δὲ ἕτερος ψεύδοιτο. πρὸς τί οὖν κρίνεται ὁ ἐν τῇ ψυχῇ λόγος, εἰ μή ἐστι τι ὑγίεια, ὃ οὐκ ἐν τῇ τοῦδε ψυχῇ μόνον ἐστίν; καὶ ὅτι καθ' ἕκαστον ἰᾶται, ὀρθῶς· ἀλλ' ὅτι τοῦτον ὑγιᾶ ποιεῖ καὶ ἐκεῖνον, ταὐτὸ ἐν ἀμφοτέροις ποιεῖ. ἡ μὲν οὖν ποίησις ὑπ' αὐτοῦ ὀρθῶς λέγεται, ἡ δὲ ἀλήθεια τοῦ λόγου οὐκέτι. ὥσπερ καὶ ἡ γεωμετρία οὐκ ἐξ ἀφαιρέσεως τῶν φθειρομένων γίγνεται, ἀλλὰ «τοῦ γὰρ ἀεὶ ὄντος ἡ γεωμετρικὴ γνῶσίς ἐστιν» (*Rep.* VII 527b).
+
+**ΘΕ.** Καὶ τί τοῦτο πρὸς τὰς μηχανάς;
+
+**ΞΕ.** Τόδε. ἡ τῶν γειτόνων τάξις, ἣν οὗτοι μένουσαν εὑρίσκουσιν, ἔνεστι μὲν ἴσως ἐν ταῖς μηχαναῖς ὥσπερ ἐν τῷ ἰατρῷ ὁ λόγος. ὑπὸ γὰρ κοινοῦ ἀνέμου, κοινῶν τροφῶν καὶ κοινῶν ἔργων ἃ οἱ ποιήσαντες αὐτὰς προέθεσαν, ἀμφότεραι ἐκινήθησαν· καὶ τοῦτο τὸ αἴτιον ὁ Σταγειρίτης ὀρθῶς ὀνομάζει, ὅθεν ἡ κίνησις καὶ οὗ ἕνεκα. ὁμολογῶ δὲ καὶ ὅτι ὁ ἄνεμος οὗτος τὴν σύνοδον αὐτῶν ἱκανῶς ἐξηγεῖται. ὃ δὲ λείπεται, τοῦτ' ἔστιν· πότερον ἀληθής ἐστιν ἡ τάξις αὕτη ἢ μόνον κοινή. τοῦτο δὲ οὔτε ὁ ἄνεμος λέγει οὔτε ἡ ὁμολογία.
+
+**English.**
+
+**AR.** But others in the dream, stranger, said that the common thing is not some limit about to be, but already present in the things. Removing what results from chance, they found that agreement in the shape of the whole nearly vanished, while agreement about who is neighbour to whom remained; and they named their account after the Stagirite. Still others refuted these too, for taking the maximum over many layers before removing chance. [*Gröger, Wen, Brbić 2026, "Revisiting the Platonic Representation Hypothesis: An Aristotelian View", arXiv:2602.14486; the confound is from Shi, Han, Li, Thompson, Hernández-Lobato 2026, "From Plato to Aristotle", arXiv:2610.20286 ("calibrating max over layers"). Both as summarized in `recent.md` §A; the papers were not opened for this dialogue. Gap: "layer" (τάξις). v2 re-files Gröger here, out of Hypothesis V proper, after Aristotle's audit §1 and revision 8.*]
+
+**STR.** Then this must not be placed under the fifth hypothesis, Archytas, as we did before. They do not say the common thing is not, nor that it is about to be, but that it is in the particulars. So it belongs to the account in which the one is in the others, and it must undergo the same test: the sail.
+
+**THE.** What do you mean?
+
+**STR.** If the order of neighbours is in each machine, is it whole in each, or a part? If a part, we have already heard what follows. If whole, what is this one thing that is present as a whole in many things that are separate? Or is it not one, but many similar orders, so that their similarity again looks for that by which it holds?
+
+**THE.** Back to the Third Man, it seems.
+
+**AR.** But about the doctor you spoke of a little earlier, stranger, the Stagirite objects too. He says the doctor is his rather than yours. Health is the account and the knowledge in the doctor's soul; health comes from health, the one without matter producing the one in matter; and the doctor does not study health itself but man's health, or rather this man's, for he heals one at a time. [*Aristotle, *Met.* Z.7 1032b1–14 and *NE* I.6 1097a8–13, as quoted in his audit; paraphrased.*]
+
+**STR.** I grant much of this, Archytas. I said more than I should have when I spoke as though what the doctor heals for the sake of were a non-being. The account is in his soul, and he is right about that. But let us ask him: is the account in the soul true or false? If two doctors held opposite accounts of health, both would hold them in the soul, and one of them would be wrong. Against what, then, is the account in the soul judged, unless health is something that is not only in this man's soul? And he is right that the doctor heals one at a time; but when he makes this man healthy and that one, he makes the same thing in both. So he describes the making correctly, but not the truth of the account. In the same way geometry does not come from abstracting from perishing things, but «geometrical knowledge is of what always is» (*Rep.* VII 527b).
+
+**THE.** And what has this to do with the machines?
+
+**STR.** This. The order of neighbours that these men find remaining is perhaps in the machines as the account is in the doctor. Both machines were moved by a common wind: common feeding and the common tasks their makers set them. The Stagirite rightly names this cause: that from which motion comes, and that for the sake of which. I grant too that this wind explains their coming together sufficiently. What remains is this: whether this order is true, or only common. Neither the wind nor the agreement says that.
 
 ---
 ### Ὑπόθεσις ἕκτη — Hypothesis VI: if the common likeness is not in any way at all (cf. *Parm.* 163b–164b)
@@ -1751,6 +1800,10 @@ theorem nothing_appears_one {X : Type} (one appearsOne : X → Prop)
 
 **ΣΠ.** Ὅτι ταῦτα μὲν οὐκ ἐκ τῶν μηχανῶν οὔτε ἀποδέδεικται οὔτε ἀνῄρηται· τὰς γὰρ ἀπορίας, ἃς ὁ Παρμενίδης ἐπήγαγε τῷ Σωκράτει, οὐκ ἔλυσεν ὁ τοῦ ὀνείρατος λόγος, ἀλλὰ πάσας ἔπαθεν αὐτός, καὶ ἄλλας προσέλαβεν. καὶ ὅτι ὁ μὲν τὰ εἴδη τιθέμενος, εἴπερ θήσει, οὐχ ὅτι χρήσιμα θήσει, ἀλλ' ὅτι ἄνευ αὐτῶν οὐδὲ ὅποι τρέψει τὴν διάνοιαν ἕξει· τοῦτο δὲ οὐχ ὡς δόγμα ἔφη, ἀλλ' ὡς ὑπόθεσιν, ἣν ἔτι γυμναστέον.
 
+**ΞΕΝ.** Σὺ δὲ αὐτός, ὦ Σπεύσιππε, τί λέγεις; οὐ γὰρ εἰκὸς σιγᾶν σε, ὃς περὶ τοῦ ἑνὸς πολλάκις ἡμῖν διείλεξαι.
+
+**ΣΠ.** Ἐκεῖ μὲν ἐσίγων, ὦ Ξενόκρατες, ἵνα μὴ τὸν ξένον ἐκ τοῦ ἐμοῦ λόγου κρίνοιτε· νῦν δὲ ἓν μόνον ἐρῶ. εἰ τὸ ἓν ἀρχή ἐστιν, οὐκ ἂν εἴη ὁμολογία πολλῶν· ἡ μὲν γὰρ ὁμολογία ἐκ πολλῶν συντίθεται καὶ πολλῶν ἐστιν, ἡ δὲ ἀρχὴ οὐκ ἐκ τούτων ὧν ἀρχή ἐστιν. ὥστε οὐδ' εἰ τελεία γένοιτο ἡ τῶν μηχανῶν συμφωνία, τὸ ἓν ἂν εἴη, ἀλλ' ἀριθμός τις ἢ τάξις τῶν ὑστέρων. ταῦτα δὲ ὡς ἐμὰ λέγω, οὐχ ὡς τοῦ ἑταίρου.
+
 **ΞΕΝ.** Καὶ σὺ ταῦτα γέγραφας, καίτοι οὐ πιστεύων τοῖς γράμμασιν;
 
 **ΣΠ.** Γέγραφα μέν, ὦ Ξενόκρατες, ὡς ὑπόμνημα, ἵνα ὁ εἰδὼς ἀναμνησθῇ. ὅταν δέ τι ἔρῃ τὸ γράμμα, σεμνῶς πάνυ σιγήσει· σὺ δὲ ἐμὲ ἐρώτα, καὶ μὴ ἐκεῖνο, ἕως ἔτι πάρειμι.
@@ -1764,6 +1817,10 @@ theorem nothing_appears_one {X : Type} (one appearsOne : X → Prop)
 **XEN.** And the Forms? What did he say about them?
 
 **SP.** That these had been neither proved nor abolished by the machines. The argument from the dream did not resolve the difficulties Parmenides brought against Socrates; it suffered all of them itself and took on others besides. And that whoever posits the Forms, if he does, will posit them not because they are useful, but because without them he will not even have anywhere to turn his thought. And he said this not as a doctrine but as a hypothesis, which must still be exercised.
+
+**XEN.** And you yourself, Speusippus, what do you say? It is not likely that you would keep silent, since you have often discussed the one with us.
+
+**SP.** There I kept silent, Xenocrates, so that you would not judge the stranger by my account. Now I will say one thing only. If the one is a principle, it could not be an agreement of many. An agreement is put together from many and belongs to many, but a principle is not made of the things it is the principle of. So even if the machines' agreement became complete, it would not be the one, but some number or order of what comes after. I say this as my own view, not as our friend's. [*Aristotle records that the Pythagoreans "put the One in the column of goods, and Speusippus seems to have followed them" (*NE* I.6 1096b5–7, as quoted in his audit). The speech above is the likeness's reconstruction, not a quotation of Speusippus, whose works are lost; no fragment was opened.*]
 
 **XEN.** And you have written this down, although you don't trust writing?
 

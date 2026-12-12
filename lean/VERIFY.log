@@ -1,17 +1,35 @@
-=== 2026-12-11 16:45 EST
+# VERIFY.log — v2 (the second Archytas), 2026-12-11 18:50 EST
 Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
---- lean PRH.lean
-'PRH.cave_wall_non_identifiability' depends on axioms: [propext, Quot.sound]
-'PRH.ThirdMan.third_man_infinite_regress' depends on axioms: [propext, Quot.sound]
-'PRH.Noema.noema_dilemma' does not depend on any axioms
-'PRH.Noema.horn_B_absurd' does not depend on any axioms
-'PRH.empirical_vs_eternal_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+## lean PRH.lean
+'PRH.kernel_neg_invariant' depends on axioms: [propext]
+'PRH.orthogonal_preserves_inner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PRH.rot90_orthogonal' does not depend on any axioms
+'PRH.rot90_preserves_inner' depends on axioms: [propext]
+'PRH.rot90_moves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PRH.cave_wall_non_identifiability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PRH.sign_flip_preserves_inner' depends on axioms: [propext]
+'PRH.sign_flip_non_identifiability' depends on axioms: [propext, Quot.sound]
+'PRH.v1_third_man_unsat' does not depend on any axioms
+'PRH.third_man_inconsistent' does not depend on any axioms
+'PRH.separation_consistent' depends on axioms: [propext, Quot.sound]
+'PRH.immanence_consistent' does not depend on any axioms
+'PRH.Regress.coll_large' does not depend on any axioms
+'PRH.Regress.regress_mem' depends on axioms: [propext, Quot.sound]
+'PRH.Regress.regress_large' depends on axioms: [propext, Quot.sound]
+'PRH.Regress.regress_partakes' depends on axioms: [propext, Quot.sound]
+'PRH.Regress.third_man_infinite_regress' depends on axioms: [propext, Quot.sound]
+'PRH.Regress.not_one' depends on axioms: [propext, Quot.sound]
+'PRH.natForm_gt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PRH.natColl_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PRH.regress_inhabited' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PRH.noema_dilemma' does not depend on any axioms
+'PRH.horn_B_absurd' does not depend on any axioms
+'PRH.exists_not_mem' depends on axioms: [propext, Quot.sound]
+'PRH.finite_sample_underdetermination' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PRH.dialectic_hypothesis_rescue' depends on axioms: [propext, Quot.sound]
-'PRH.hypothesis_underdetermines_world' depends on axioms: [propext, Quot.sound]
-exit_code=0
-sorry occurrences: 0
-axiom declarations: 0
---- lean PRH_Part2.lean
+'PRH.hypothesis_underdetermines_world' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+## lean PRH_Part2.lean
 'PRH2.strict_one_trivializes_kernel' depends on axioms: [Quot.sound]
 'PRH2.quotient_many_from_one' depends on axioms: [Quot.sound]
 'PRH2.fiber_is_one' depends on axioms: [Quot.sound]
@@ -19,43 +37,14 @@ axiom declarations: 0
 'PRH2.no_step_is_neither' depends on axioms: [propext]
 'PRH2.skiagraphia_illusion' depends on axioms: [propext, Quot.sound]
 'PRH2.nothing_appears_one' does not depend on any axioms
-exit_code=0
-sorry occurrences: 0
-axiom declarations: 0
-=== Re-verification 2026-12-11 16:58 EST (Lean Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)) ===
---- PRH.lean: exit_code=0 sorry_occurrences=0 axiom_declarations=0
-'PRH.cave_wall_non_identifiability' depends on axioms: [propext, Quot.sound]
-'PRH.ThirdMan.third_man_infinite_regress' depends on axioms: [propext, Quot.sound]
-'PRH.Noema.noema_dilemma' does not depend on any axioms
-'PRH.Noema.horn_B_absurd' does not depend on any axioms
-'PRH.empirical_vs_eternal_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
-'PRH.dialectic_hypothesis_rescue' depends on axioms: [propext, Quot.sound]
-'PRH.hypothesis_underdetermines_world' depends on axioms: [propext, Quot.sound]
---- PRH_Part2.lean: exit_code=0 sorry_occurrences=0 axiom_declarations=0
-'PRH2.strict_one_trivializes_kernel' depends on axioms: [Quot.sound]
-'PRH2.quotient_many_from_one' depends on axioms: [Quot.sound]
-'PRH2.fiber_is_one' depends on axioms: [Quot.sound]
-'PRH2.exaiphnes_switch' does not depend on any axioms
-'PRH2.no_step_is_neither' depends on axioms: [propext]
-'PRH2.skiagraphia_illusion' depends on axioms: [propext, Quot.sound]
-'PRH2.nothing_appears_one' does not depend on any axioms
-
-=== Re-verification 2026-12-11 17:24 EST after Hypothesis II expansion (added knn_alignment_depends_on_k, contacts_one_fewer) ===
---- PRH.lean: exit_code=0 sorry_occurrences=0 axiom_declarations=0 theorems=14
-'PRH.cave_wall_non_identifiability' depends on axioms: [propext, Quot.sound]
-'PRH.ThirdMan.third_man_infinite_regress' depends on axioms: [propext, Quot.sound]
-'PRH.Noema.noema_dilemma' does not depend on any axioms
-'PRH.Noema.horn_B_absurd' does not depend on any axioms
-'PRH.empirical_vs_eternal_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
-'PRH.dialectic_hypothesis_rescue' depends on axioms: [propext, Quot.sound]
-'PRH.hypothesis_underdetermines_world' depends on axioms: [propext, Quot.sound]
---- PRH_Part2.lean: exit_code=0 sorry_occurrences=0 axiom_declarations=0 theorems=9
-'PRH2.strict_one_trivializes_kernel' depends on axioms: [Quot.sound]
-'PRH2.quotient_many_from_one' depends on axioms: [Quot.sound]
-'PRH2.fiber_is_one' depends on axioms: [Quot.sound]
-'PRH2.exaiphnes_switch' does not depend on any axioms
-'PRH2.no_step_is_neither' depends on axioms: [propext]
-'PRH2.skiagraphia_illusion' depends on axioms: [propext, Quot.sound]
-'PRH2.nothing_appears_one' does not depend on any axioms
-'PRH2.knn_alignment_depends_on_k' depends on axioms: [propext]
+'PRH2.radius_neighbourhood_depends_on_r' depends on axioms: [propext]
+'PRH2.knn_alignment_depends_on_k' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PRH2.contacts_one_fewer' depends on axioms: [propext]
+exit 0
+## forbidden-token scan (sorry|admit|native_decide|^axioms)
+PRH.lean:4:  Lean 4.36.0, core library only (no Mathlib, no lake). No sorry, no admit, no native_decide,
+PRH_Part2.lean:3:  on the Platonic Representation Hypothesis. Lean 4.36.0 core only; no sorry, no admit,
+PRH_Part2.lean:4:  no native_decide, no custom axioms.
+## counts
+theorems: 27 + 10
+examples: 6 + 4

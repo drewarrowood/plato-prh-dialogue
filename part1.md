@@ -327,44 +327,76 @@
 **STR.** Let us accept that instrument too, dream though it is — not as a teacher but as an examiner. For it too is a writing, and will not answer us when we question it; it will only guard us from overstepping whatever we have hypothesized.
 
 ```lean
--- lean/PRH.lean, §2 (verified: Lean 4.36.0, exit 0)
-structure ThirdMan (E : Type) where
-  Large      : E → Prop
-  partakes   : E → E → Prop
-  formOf     : (E → Prop) → E
-  base       : E
-  base_large : Large base
-  one_over_many : ∀ S : E → Prop, (∀ x, S x → Large x) → ∀ x, S x → partakes x (formOf S)
-  self_pred     : ∀ S : E → Prop, (∀ x, S x → Large x) → Large (formOf S)
-  non_identity  : ∀ S : E → Prop, ∀ x, S x → formOf S ≠ x
+-- lean/PRH.lean, §2 (v2; Lean 4.36.0, exit 0; #print axioms in lean/VERIFY.log)
+-- v1's structure stated Non-Identity for EVERY predicate and had no model (Aristotle, 2026-12-11):
+theorem v1_third_man_unsat (E : Type) (T : ThirdMan E) : False        -- no axioms
 
-def coll : Nat → E → Prop          -- the plurality surveyed "with the soul" at stage n
-  | 0     => fun x => x = T.base
-  | n + 1 => fun x => coll n x ∨ x = T.formOf (coll n)
+-- The triad as at Parm. 132a: Non-Identity relative to pluralities of LARGE things.
+structure Triad (E : Type) where
+  Large : E → Prop;  partakes : E → E → Prop;  formOf : (E → Prop) → E
+  base : E;  base_large : Large base
+  one_over_many : ∀ S, (∀ x, S x → Large x) → ∀ x, S x → partakes x (formOf S)
+  self_pred     : ∀ S, (∀ x, S x → Large x) → Large (formOf S)
+  non_identity  : ∀ S, (∀ x, S x → Large x) → ∀ x, S x → formOf S ≠ x
 
-def regress : Nat → E
-  | 0     => T.base
-  | n + 1 => T.formOf (T.coll n)
+theorem third_man_inconsistent {E : Type} (T : Triad E) : False        -- the reductio; no axioms
+-- each premise is needed: models with explicit witnesses
+theorem separation_consistent : Nonempty (Separation Nat) ∧
+    ¬ separationModel.Large (separationModel.formOf separationModel.Large)   -- drop self-predication
+theorem immanence_consistent  : Nonempty (Immanence Nat) ∧
+    immanenceModel.formOf immanenceModel.Large = immanenceModel.base          -- drop separation
 
-theorem third_man_infinite_regress : ∀ m n, m < n → T.regress m ≠ T.regress n
-theorem regress_large   (n : Nat) : T.Large (T.regress n)
-theorem regress_partakes (n : Nat) : T.partakes (T.regress n) (T.regress (n + 1))
-theorem not_one (n : Nat) : ∃ F, F ≠ T.regress n ∧ T.Large F ∧ T.partakes (T.regress n) F
+-- The regress: Non-Identity only for the pluralities surveyed so far (coll n).
+theorem Regress.third_man_infinite_regress : ∀ m n, m < n → T.regress m ≠ T.regress n
+theorem regress_inhabited : Nonempty (Regress Nat) ∧
+    natRegress.regress 0 ≠ natRegress.regress 1 ∧ natRegress.regress 1 ≠ natRegress.regress 3
 ```
 
 **ΞΕ.** Ὁρᾷς οὖν, ὦ Θεαίτητε, ὅτι οὐ τὸ ὄργανον ἡμᾶς ἀναγκάζει, ἀλλ' αἱ ἡμέτεραι ὁμολογίαι; εἰ γάρ τις ἓν τῶν τριῶν ἀφέλοι, οὐκέτ' ἂν ἀνάγκη εἴη. τί οὖν ἀφαιρήσεις;
 
+**ΑΡ.** Πρὶν ἀποκρίνασθαι αὐτόν, ὦ ξένε, ὁμολογῆσαί τι δεῖ με, ὃ αἰσχύνομαι μὲν λέγων, ἀποκρύψαι δὲ οὐκ ἂν δικαίως. ἐν τῷ προτέρῳ γράμματι ἃς ἐγὼ ὑποθέσεις τῷ ὀργάνῳ ἔδωκα, αὗται οὐχ οἷαί τ' ἦσαν ἅμα ὑπάρχειν. τὸ γὰρ τρίτον οὕτως ἔγραψα, ὡς τὸ εἶδος ἕτερον εἶναι παντὸς οὗ ἂν κατηγορῆται, καὶ οὐ μόνον τῶν μεγάλων ἐφ' οἷς ἐστιν. τοῦτο δὲ ἐξήλεγξεν Ἀριστοτέλης ὁ Σταγειρίτης, ἀνὴρ τῆς ἡμετέρας διατριβῆς, δείξας ὅτι αὐτὸ καθ' αὑτὸ τὸ τρίτον οὕτω ῥηθὲν ἀδύνατον. εἰ γάρ τις λάβοι τὰ πάντα ὡς ἓν πλῆθος, τὸ εἶδος αὐτῶν ἔν τι τῶν πάντων ἔσται, καὶ ἕτερον ἂν εἴη ἑαυτοῦ. ἐξ ἀδυνάτου δὲ ὑποθέσεως πάντα ἕπεται, καὶ τὸ ἄπειρον καὶ τὸ ἐναντίον· ὥστε ὃ ἔφην ἀποδεδεῖχθαι κενὸν ἦν.
+
+**ΞΕ.** Εὖ γε, ὦ Ἀρχύτα, ὅτι οὐκ ἀπέκρυψας· ἡμεῖς δὲ κέρδος τοῦτο ποιησόμεθα. τί οὖν νῦν δείκνυσι τὸ ὄργανον;
+
+**ΑΡ.** Τρία, ὦ ξένε, ἀνθ' ἑνός. πρῶτον μέν, εἰ τὸ τρίτον οὕτω λέγοιτο ὡς ὁ Παρμενίδης ἔλεγεν, ὅτι τὸ εἶδος ἕτερόν ἐστι τῶν μεγάλων ἐφ' οἷς ἐστι, τὸ δὲ δεύτερον μένοι, ὅτι καὶ αὐτὸ μέγα, ταῦτα τὰ δύο ἀδύνατα ἅμα. εἰ γάρ τις πάντα τὰ μεγάλα τῇ ψυχῇ ἴδοι, τὸ εἶδος αὐτῶν, μέγα ὄν, ἓν αὐτῶν ἔσται, καὶ ἅμα ἕτερον αὐτῶν· ὥστε ὁ τρίτος ἄνθρωπος, οὕτω ληφθείς, ἔλεγχός ἐστιν εἰς ἀδύνατον ἄγων. δεύτερον δέ, ἐὰν τὸ δεύτερον ἀφέλῃς, τὰ λοιπὰ οὐκέτι ἀδύνατα· ἔστι γὰρ τάξιν ἀριθμῶν εὑρεῖν ἐν ᾗ τὰ μὲν μεγάλα πολλά ἐστι, τὸ δὲ εἶδος ἐπ' αὐτοῖς ἕν τε καὶ χωρὶς καὶ οὐ μέγα. ὡσαύτως δὲ καὶ τοῦ τρίτου ἀφαιρεθέντος. τρίτον δέ, εἴ τις τὸ ἕτερον εἶναι μὴ ἐπὶ πάντων ἅμα τῶν μεγάλων λέγοι, ἀλλ' ἐφ' ὧν ἑκάστοτε ἤδη ἑώρακε, τότε δὴ ἡ πορεία ἀληθῶς ἄπειρος γίγνεται, καὶ οὐ κενῶς· ηὗρον γὰρ τάξιν ἀριθμῶν ἐν ᾗ ἕκαστον εἶδος μεῖζόν ἐστι πάντων τῶν πρότερον ὀφθέντων, καὶ οὐδέποτε τὸ αὐτὸ δίς.
+
+**ΘΕ.** Οὐκοῦν δύο λόγοι ἐν τοῖς τοῦ Παρμενίδου ἐνῆσαν, ὁ μὲν εἰς ἀδύνατον ἄγων, ὁ δὲ εἰς ἄπειρον;
+
+**ΞΕ.** Δύο, καὶ οὐκ ἐναντίοι ἀλλήλοις· ὁ μὲν γὰρ δείκνυσιν ὅτι οὐχ οἷόν τε τὸ εἶδος ἓν εἶναι τῶν ὧν ἐστιν ἐπί, ὁ δὲ ὅτι, εἰ τοῦτο μὴ φυλάξομεν, οὐδέποτε στησόμεθα. ἀλλὰ σύ, ὦ Θεαίτητε, τί ἀφαιρήσεις;
+
 **ΘΕ.** Τὸ δεύτερον, ἔμοιγε δοκῶ· μὴ εἶναι τὸ κοινὸν μίμημα μίμημα ὡς τὰ ἄλλα, ἀλλ' ἄλλο τι.
 
-**ΞΕ.** Ἀλλ' εἰ τοῦτο ἀφαιρεῖς, ἀφαιρεῖς καὶ τὸ ὄνομα ὃ ἐκεῖνοι ἔθεντο· οὐ γὰρ ἔτι ἀπεικασία ἔσται κοινή, ἀλλὰ τὸ ὂν αὐτό. καὶ οὕτω τὸ μὲν ἐκείνων γράμμα ἀπολεῖται, τὸ δὲ τοῦ ἑταίρου ἡμῶν σωθήσεται. ἐκεῖνος γὰρ οὐδαμοῦ ἔλεγεν, ὅσον ἐγὼ οἶδα, τὸ εἶδος ἀπεικασίαν εἶναι, ἀλλ' ἀεὶ ὧν αἱ ἀπεικασίαι. καίτοι οὐδὲ αὐτὸς ἐκεῖνος ἐκ τούτου ἀπήλλακται· ἔτι γὰρ ἐδέχετο «αὐτὸ τὸ μέγα» (*Parm.* 132a), ὡς καὶ αὐτὸ μέγα ὄν. ἀλλὰ τοῦτο μὲν εἰς αὖθις.
+**ΑΡ.** Ἀλλ' ὁ Σταγειρίτης, ὦ ξένε, οὐ τοῦτό φησι δεῖν ἀφαιρεῖν, ἀλλὰ τὸ τρίτον. τὸ γὰρ χωρίζειν αἴτιον εἶναι τῶν περὶ τὰς ἰδέας δυσχερῶν, καὶ τὸν Σωκράτη ὀρθῶς ποιῆσαι οὐ χωρίσαντα τὰ καθόλου τῶν καθ' ἕκαστα· ἐν αὐτοῖς γὰρ τοῖς πράγμασιν εἶναι τὸ εἶδος.
+
+**ΞΕ.** Πρὸς μὲν τὸ πρῶτον, ὦ Ἀρχύτα, αὐτὸ τὸ ὄργανον ἀποκρίνεται. τὸ γὰρ χωρίζειν μόνον, ὡς ὁ Παρμενίδης αὐτὸ ἔλεγεν, οὐκ ἀδύνατον εὑρέθη, ἀλλ' ὅταν τῷ δευτέρῳ συζευχθῇ. οὐκ ἄρα τὸ χωρίζειν αἴτιον, ἀλλὰ τὸ τὸ εἶδος ὡς ἓν τῶν πολλῶν συντάττειν, μέγα ὡς τὰ μεγάλα. ἔπειτα δὲ ἐρώμεθα αὐτὸν ὅπερ ὁ Παρμενίδης τὸν Σωκράτη ἠρώτα. εἰ γὰρ ἐν τοῖς πράγμασίν ἐστι τὸ εἶδος, πότερον ὅλον ἐν ἑκάστῳ ἢ μέρος; εἰ μὲν ὅλον, «ἓν ἄρα ὂν καὶ ταὐτὸν ἐν πολλοῖς καὶ χωρὶς οὖσιν ὅλον ἅμα ἐνέσται, καὶ οὕτως αὐτὸ αὑτοῦ χωρὶς ἂν εἴη» (*Parm.* 131a–b)· εἰ δὲ μέρος, «μεριστὰ ἄρα, φάναι, ὦ Σώκρατες, ἔστιν αὐτὰ τὰ εἴδη» (131c). ὁ οὖν φεύγων τὸν χωρισμὸν εἰς τὸ ἱστίον ἐμπίπτει, καὶ οὐ λύει τὴν ἀπορίαν, ἀλλὰ μεταφέρει.
+
+**ΘΕ.** Ὡς ἔοικεν, οὐδὲ τὸ δεύτερον ἀφαιρῶν ἀζήμιος ἀπαλλάττομαι.
+
+**ΞΕ.** Οὐ γάρ. εἰ γὰρ τοῦτο ἀφαιρεῖς, ἀφαιρεῖς καὶ τὸ ὄνομα ὃ ἐκεῖνοι ἔθεντο· οὐ γὰρ ἔτι ἀπεικασία ἔσται κοινή, ἀλλὰ τὸ ὂν αὐτό. καὶ οὕτω τὸ μὲν ἐκείνων γράμμα ἀπολεῖται, τὸ δὲ τοῦ ἑταίρου ἡμῶν σωθήσεται. ἐκεῖνος γὰρ οὐδαμοῦ ἔλεγεν, ὅσον ἐγὼ οἶδα, τὸ εἶδος ἀπεικασίαν εἶναι, ἀλλ' ἀεὶ ὧν αἱ ἀπεικασίαι. καίτοι οὐδὲ αὐτὸς ἐκεῖνος ἐκ τούτου ἀπήλλακται· ἔτι γὰρ ἐδέχετο «αὐτὸ τὸ μέγα» (*Parm.* 132a), ὡς καὶ αὐτὸ μέγα ὄν. ἀλλὰ τοῦτο μὲν εἰς αὖθις.
 
 **English.**
 
 **STR.** Do you see, Theaetetus, that it is not the instrument that compels us, but our own agreements? If someone took away one of the three, there would no longer be any necessity. Which will you take away?
 
+**AR.** Before he answers, stranger, I must admit something. I am ashamed to say it, but it would not be just to hide it. In the earlier writing, the hypotheses I gave the instrument could not all hold together. I wrote the third so that the Form is other than *everything* it is said of, and not only than the large things it is over. Aristotle of Stagira, a man of our own school, refuted this: he showed that the third, stated that way, is impossible by itself. If one takes all things as one plurality, their Form will be one of all things, and so other than itself. And from an impossible hypothesis everything follows, the endless regress and its opposite alike. So what I said had been demonstrated was empty. [*v1's `ThirdMan` structure; Aristotle's proof is kept in the file as `v1_third_man_unsat`, which uses no axioms.*]
+
+**STR.** Well done, Archytas, for not hiding it; we will make a profit of it. So what does the instrument show now?
+
+**AR.** Three things instead of one, stranger. First: if the third is stated as Parmenides stated it, that the Form is other than the large things it is over, and the second stays, that it is itself large, then these two cannot hold together. If someone surveyed *all* the large things with his soul, their Form, being large, would be one of them, and at the same time other than them. So the Third Man, taken this way, is a refutation that leads to the impossible. Second: if you take away the second, what remains is no longer impossible. One can find an order of numbers in which the large things are many, and the Form over them is one, separate, and not large. The same holds if the third is taken away. Third: if someone says the Form is other, not than all the large things at once, but than those he has surveyed so far, then the journey becomes truly endless, and not emptily so. I found an order of numbers in which each Form is greater than all those seen before it, and the same never comes twice. [*`third_man_inconsistent`; `separation_consistent` and `immanence_consistent` (explicit models); `Regress.third_man_infinite_regress` with the inhabited model `natRegress` (`regress_inhabited`). "Order of numbers" = a model on ℕ.*]
+
+**THE.** So there were two arguments in Parmenides' words: one leading to the impossible, the other to the endless?
+
+**STR.** Two, and not opposed to each other. One shows that the Form cannot be one of the things it is over; the other, that if we do not keep to this, we will never come to a stop. But you, Theaetetus: which will you take away?
+
 **THE.** The second, I think: that the common likeness is *not* a likeness like the others, but something else.
 
-**STR.** But if you take that away, you take away the name they gave it as well: it will no longer be a common *likeness*, but what-is itself. And so their writing will perish and our friend's will be saved. For nowhere, as far as I know, did he say that the Form is a likeness — always that of which the likenesses are. And yet not even he is free of this: he still accepted «the large itself» (*Parm.* 132a), as though it too were large. But that is for another time.
+**AR.** But the Stagirite says, stranger, that it is not this one that must go, but the third. Separating, he says, is the cause of the difficulties about the Ideas, and Socrates did rightly in not separating the universals from the particulars; for the Form is in the things themselves. [*Aristotle, *Met.* M.9 1086b3–7, as quoted in his audit of 2026-12-11; paraphrased here, not set in «…», which is kept for Burnet's Plato.*]
+
+**STR.** To the first point, Archytas, the instrument itself answers. Separation alone, as Parmenides stated it, was not found impossible; it became impossible only when yoked to the second. So the cause is not separating, but ranking the Form as one of the many, large as the large things are large. And next let us ask him what Parmenides asked Socrates. If the Form is in the things, is it whole in each, or a part? If whole, «then being one and the same, it will be present as a whole at once in many things that are separate, and so it would be separate from itself» (*Parm.* 131a–b). If a part, «then the Forms themselves, Socrates, he said, are divisible» (131c). Whoever flees separation falls into the sail. He does not solve the difficulty; he moves it.
+
+**THE.** It seems I don't get off free by taking away the second either.
+
+**STR.** No. If you take it away, you take away the name they gave it as well: it will no longer be a common *likeness*, but what-is itself. And so their writing will perish and our friend's will be saved. For nowhere, as far as I know, did he say that the Form is a likeness, always that of which the likenesses are. And yet not even he is free of this: he still accepted «the large itself» (*Parm.* 132a), as though it too were large. But that is for another time.
 
 ---
 ### §5. Ἀπορία τετάρτη: τὸ νόημα — Aporia IV: "only a thought in the machines" (cf. *Parm.* 132b–c) → Lean
@@ -398,28 +430,22 @@ theorem not_one (n : Nat) : ∃ F, F ≠ T.regress n ∧ T.Large F ∧ T.partake
 **ΞΕ.** Δίχα ἄρα τέμνεται ὁ λόγος σου, ὦ Θεαίτητε, καὶ ἑκατέρωθεν ἐκπίπτεις. ἢ γὰρ τὸ νόημα τινός ἐστιν ἑνὸς ἐπὶ πᾶσιν, καὶ τὸ εἶδος ἔξω τῆς μηχανῆς πάλιν ἐπανέρχεται· ἢ τὰ πράγματα ἐκ νοημάτων, καὶ ὁ λίθος ἢ νοεῖ ἢ νόημα ἀνόητόν ἐστιν. ἀλλ' ἴσως ἂν καὶ τοῦτο τὸ ὄργανον τὸ τοῦ Ἀρχύτου ἐξετάσειεν.
 
 ```lean
--- lean/PRH.lean, §3 (verified)
-structure Noema (Thing Thought : Type) where
-  partakes      : Thing → Thought → Prop
-  object        : Thought → Thing                 -- 132b: a thought is of something that is
-  oneOverAll    : Thing → (Thing → Prop) → Prop
-  object_one    : ∀ t, oneOverAll (object t) (fun x => partakes x t)   -- 132c
-  madeOfThought : Thing → Prop
-  composition   : ∀ x t, partakes x t → madeOfThought x
-  thinks        : Thing → Prop
-  unthinking    : Thing → Prop
-  made_split    : ∀ x, madeOfThought x → thinks x ∨ unthinking x      -- 132c
+-- lean/PRH.lean, §3 (v2; agreements as explicit hypotheses)
+theorem noema_dilemma {Thing Thought : Type}
+    (partakes : Thing → Thought → Prop) (oneOverAll : Thing → (Thing → Prop) → Prop)
+    (madeOfThought thinks unthinking : Thing → Prop)
+    (hobj : ∀ t : Thought, ∃ F : Thing, oneOverAll F (fun x => partakes x t))   -- 132b–c, granted
+    (hcomp : ∀ x t, partakes x t → madeOfThought x)                          -- 132c, granted
+    (hsplit : ∀ x, madeOfThought x → thinks x ∨ unthinking x) :              -- 132c, granted
+    (∀ t, ∃ F, oneOverAll F (fun x => partakes x t)) ∧ (∀ x t, partakes x t → thinks x ∨ unthinking x)
 
-theorem noema_dilemma :
-    (∀ t : Thought, ∃ F : Thing, N.oneOverAll F (fun x => N.partakes x t)) ∧
-    (∀ x t, N.partakes x t → N.thinks x ∨ N.unthinking x)
-
-theorem horn_B_absurd (stone : Thing) (t : Thought) (hp : N.partakes stone t)
-    (hs : ¬ N.thinks stone) (hu : ∀ x, ¬ N.unthinking x) : False
--- #print axioms: noema_dilemma and horn_B_absurd depend on no axioms at all.
+theorem horn_B_absurd ... (stone : Thing) (t : Thought) (hp : partakes stone t)
+    (hs : ¬ thinks stone) (hu : ∀ x, ¬ unthinking x) : False     -- a reductio
+-- witnesses: the hypotheses of noema_dilemma hold in a model on Bool; dropping hu alone is satisfiable.
+-- #print axioms: both depend on no axioms (they only project the agreements).
 ```
 
-**ΑΡ.** Ἐξήτασε δή. καὶ ὅρα ὅτι ταύτην γε τὴν ἀπόδειξιν οὐδὲν ἔδει τῶν ὑποθέσεων ἃς ἐκεῖνοι κοινὰς πάσαις ταῖς ἀποδείξεσι τίθενται· ψιλῇ γὰρ τῇ ἀκολουθίᾳ περαίνεται.
+**ΑΡ.** Ἐξήτασε δή. καὶ ὅρα ὅτι ταύτην γε τὴν ἀπόδειξιν οὐδὲν ἔδει τῶν ὑποθέσεων ἃς ἐκεῖνοι κοινὰς πάσαις ταῖς ἀποδείξεσι τίθενται· οὐ μέντοι πλέον τι περαίνει ἢ τὰς ἡμετέρας ὁμολογίας ἀναλαμβάνει. εἰ γὰρ δοίης ὅτι πᾶν νόημα ἑνός τινός ἐστιν ἐπὶ πᾶσι, καὶ ὅτι τὸ νοημάτων μετέχον ἐκ νοημάτων ἐστί, καὶ ὅτι οὐκ ἔστι νόημα ἀνόητον, ταῦτα ἕπεται· ἐκεῖνα δὲ ὑποθέσεις εἰσίν, οὐκ ἀποδείξεις.
 
 **ΞΕ.** Εἰκότως· οὐ γὰρ ἐν τῷ συλλογισμῷ ἡ δυσκολία, ἀλλ' ἐν ταῖς ὁμολογίαις. ὃ δὲ μάλιστα δεῖ σε ἐκ τούτου λαβεῖν, ὦ Θεαίτητε, τόδε ἐστίν· εἰ τὸ κοινὸν μίμημα νόημα τῆς μηχανῆς ἐστι, τινός ἐστι νόημα· καὶ ἐκεῖνο, οὗ ἐστιν, οὐ μίμημα, ἀλλ' ὃ μιμεῖται. ὥστε ὅσῳ ἂν μᾶλλον ἐκεῖνοι τὸ κοινὸν ἐν ταῖς μηχαναῖς καθείρξωσι, τοσούτῳ μᾶλλον ἀναγκάζονται ἄλλο τι ἔξω τιθέναι, ᾧ πᾶσαι ὁμοίως ἐπιβάλλουσι.
 
@@ -453,7 +479,7 @@ theorem horn_B_absurd (stone : Thing) (t : Thought) (hp : N.partakes stone t)
 
 **STR.** So your argument is cut in two, Theaetetus, and you fall out on both sides. Either the thought is of some one thing over all, and the Form returns outside the machine; or things are made of thoughts, and the stone either thinks or is an unthinking thought. But perhaps Archytas' instrument could examine this too.
 
-**AR.** It has examined it. And notice that this proof needed none of the hypotheses those men lay down as common to all proofs; it is completed by bare consequence. [`#print axioms`: no axioms used.]
+**AR.** It has examined it. And notice that this proof needed none of the hypotheses those men lay down as common to all proofs; but it does no more than take up our own agreements again. If you grant that every thought is of some one thing over all, that what partakes of thoughts is made of thoughts, and that there is no unthinking thought, these things follow; but those are hypotheses, not demonstrations. [`#print axioms`: no axioms used. v2 moves these agreements out of the types into explicit hypotheses and adds a model showing they can hold together, after Aristotle §3.2.]
 
 **STR.** Naturally: the difficulty is not in the syllogism but in the agreements. What you must take from this above all, Theaetetus, is this: if the common likeness is a thought of the machine, it is a thought *of something*; and that of which it is, is not a likeness but what is likened. So the more they shut the common thing up inside the machines, the more they are compelled to set something else outside, toward which all of them alike are striking.
 
@@ -483,23 +509,31 @@ theorem horn_B_absurd (stone : Thing) (t : Thought) (hp : N.partakes stone t)
 
 **ΘΕ.** Οὐκ ἔστιν, ὡς ἔοικεν. ἀλλ' ἴσως τὸ ὄργανον καὶ τοῦτο ἐξετάσει.
 
-**ΑΡ.** Ἐξήτασεν· καὶ ἔτι πλέον. ἀπέδειξε γὰρ ὅτι πᾶν ὅ τι ἂν τῆς ὁμολογίας μέτρον τις λάβῃ — ἐκεῖνοι δὲ πολλὰ λαμβάνουσι, τό τε τῶν κοινῶν γειτόνων καὶ ἄλλα — ἐπειδὴ ἐκ μόνων τῶν μέτρων λογίζεται, οὐδέποτε διακρινεῖ τοὺς δύο κόσμους, ἀλλ' ἀεὶ τελείως ὁμολογεῖν ἐρεῖ.
+**ΑΡ.** Ἐξήτασεν· ἀλλ' ἐν τῷ προτέρῳ γράμματι πλέον ἔφην ἢ ἀπέδειξα. τότε μὲν γὰρ ἐπὶ μιᾶς μόνον τάξεως ἀριθμῶν ἐδοκίμασα, ὥσπερ ἐπὶ γραμμῆς, καὶ μόνον τὸ ἐναντίον ἀντὶ τοῦ ἐναντίου ἔθηκα· νῦν δὲ ἐν ἐπιπέδῳ, ἐπὶ δυοῖν τάξεοιν ἀριθμῶν, ἀπέδειξα ὅτι ἡ τοῦ τετάρτου μέρους τοῦ κύκλου περιστροφὴ πάντα μὲν κινεῖ ὅσα μὴ μηδέν ἐστι, πάσας δὲ τὰς πρὸς ἄλληλα σχέσεις σῴζει, ὥστε τέτταρες κόσμοι, ἀλλήλων ἕτεροι, ταὐτὰ πάντα μέτρα παρέχουσιν. καὶ ἐν ὁποσαισοῦν τάξεσιν ἀριθμῶν, εἴ τις τὰ σημεῖα ὁποιασοῦν μεταβάλλοι, ταὐτὸ συμβαίνει. ὅ τι δ' ἂν τῆς ὁμολογίας μέτρον τις λάβῃ, ἐκ μόνων τῶν μέτρων λογιζόμενον, οὐ διακρινεῖ τούτους. ὅτι μέντοι κόσμοι παντάπασιν ἀνόμοιοι, μὴ μόνον στροφῇ διαφέροντες, ταὐτὰ μέτρα παρέχοιεν ἄν, τοῦτο οὐκ ἀπέδειξα, οὐδὲ φήσω.
 
 ```lean
--- lean/PRH.lean, §1 (verified)
-def K {X : Type} (φ : X → Int) : X → X → Int := fun x y => φ x * φ y   -- the kernel
+-- lean/PRH.lean, §1 (v2; the 1-D sign flip of v1 survives only as kernel_neg_invariant)
+abbrev V2 := Int × Int
+def dot2 (u v : V2) : Int := u.1 * v.1 + u.2 * v.2
+def K2 {X : Type} (φ : X → V2) : X → X → Int := fun x y => dot2 (φ x) (φ y)  -- Gram matrix
+def rot90 : M2 := ⟨0, -1, 1, 0⟩                                             -- the quarter-turn
 
-theorem kernel_neg_invariant {X : Type} (φ : X → Int) :
-    ∀ x y, K φ x y = K (fun z => - φ z) x y
+theorem orthogonal_preserves_inner (Q : M2) (hQ : Q.gram = M2.I) (u v : V2) :
+    dot2 (Q.app u) (Q.app v) = dot2 u v                    -- every QᵀQ = I, all u v
+theorem rot90_orthogonal : rot90.gram = M2.I ∧ rot90 ≠ M2.I ∧ swap.gram = M2.I ∧ swap ≠ M2.I
+theorem rot90_moves (v : V2) (h : v ≠ (0, 0)) : rot90.app v ≠ v
 
-theorem cave_wall_non_identifiability {X : Type} (φ₁ : X → Int) (x₀ : X) (h : φ₁ x₀ ≠ 0) :
-    ∃ φ₂ : X → Int,
-      φ₁ ≠ φ₂ ∧
-      (∀ x y, K φ₁ x y = K φ₂ x y) ∧
-      (∀ {α : Type} (m : (X → X → Int) → (X → X → Int) → α),
-          m (K φ₁) (K φ₂) = m (K φ₁) (K φ₁))
--- any alignment score m (CKA, mutual k-NN, …) that reads only the kernels
--- rates the two different worlds as perfectly aligned.
+theorem cave_wall_non_identifiability {X : Type} (φ : X → V2) (x₀ : X) (h : φ x₀ ≠ (0, 0)) :
+    let R := fun (ψ : X → V2) (z : X) => rot90.app (ψ z)
+    (φ ≠ R φ ∧ φ ≠ R (R φ) ∧ φ ≠ R (R (R φ)) ∧ R φ ≠ R (R φ) ∧ R φ ≠ R (R (R φ)) ∧
+      R (R φ) ≠ R (R (R φ))) ∧                                -- four distinct worlds
+    (K2 (R φ) = K2 φ ∧ K2 (R (R φ)) = K2 φ ∧ K2 (R (R (R φ))) = K2 φ) ∧   -- one Gram matrix
+    (∀ {α : Type} (m : (X → X → Int) → (X → X → Int) → α), m (K2 φ) (K2 (R φ)) = m (K2 φ) (K2 φ))
+
+-- n dimensions, the diagonal sign group:
+theorem sign_flip_non_identifiability {X : Type} (n : Nat) (φ : X → Fin (n+1) → Int) (x₀ : X)
+    (h : φ x₀ 0 ≠ 0) : ∃ ψ, φ ≠ ψ ∧ KN (n+1) φ = KN (n+1) ψ
+-- NOT proved: that non-isometric latent worlds give equal observed kernels.
 ```
 
 **ΞΕ.** Ὁρᾷς οὖν, ὦ Θεαίτητε, ὅσον τὸ δεινόν. ὅτι μὲν γὰρ ὁμολογοῦσιν αἱ μηχαναὶ περὶ τῶν σκιῶν, δῆλον· ὅτι δὲ ἐκ τῆς ὁμολογίας αὐτῆς οὐχ οἷόν τε μαθεῖν τί ἐστι τὸ τὰς σκιὰς παρέχον, καὶ τοῦτο δῆλον. δεῖ γάρ τινος ἄλλου, ὃ οὐκ ἐν τοῖς μέτροις ἔνεστιν, εἰ μέλλει τις διακρίνειν. καὶ ὁ Σωκράτης ἐν τῷ *Θεαιτήτῳ* τὸ κήρινον ἐκμαγεῖον ἔθετο ἐν ταῖς ψυχαῖς, εἰς ὃ ἀποτυποῦσθαι «ὥσπερ δακτυλίων σημεῖα ἐνσημαινομένους» (*Tht.* 191d). ἀλλ' ἐκ τοῦ σημείου μόνου, εἰ δύο δακτύλιοι ἴσα σημεῖα ἐνσημαίνοιεν, οὐκ ἂν γνοίη τις ποτέρου ἐστίν.
@@ -507,6 +541,28 @@ theorem cave_wall_non_identifiability {X : Type} (φ₁ : X → Int) (x₀ : X) 
 **ΘΕ.** Οὐ γὰρ οὖν.
 
 **ΞΕ.** Ἔτι δὲ καὶ τοῦτο ἐννόει· ὅτι ὁ λυθεὶς ἐκ τῶν δεσμῶν καὶ περιαχθεὶς τὰ τότε ὁρώμενα «ἀληθέστερα ἢ τὰ νῦν δεικνύμενα» (*Rep.* VII 515d) ἡγεῖτο. οὐ γὰρ ἡ τῶν σκιῶν ὁμολογία ἄγει πρὸς τὸ φῶς, ἀλλὰ μᾶλλον κατέχει· ὅσῳ γὰρ ἂν πλείους οἱ δεσμῶται ὁμολογῶσιν, τοσούτῳ βεβαιότερον τὰς σκιὰς τὰ ὄντα νομίζουσιν.
+
+**ΑΡ.** Ἔτι δέ, ὦ ξένε, καὶ ἄλλο τι ἐν τῷ ὀνείρατι ἤκουσα. ἄνδρες γάρ τινες ἔφασαν ἀποδεδειχέναι ὅτι μηχαναί τινες, ἐκ ζευγῶν τῆς αὐτῆς καταστάσεως τρεφόμεναι, εἰς μίαν καὶ τὴν αὐτὴν ἀπεικασίαν ἀναγκαίως ἔρχονται, πλὴν στροφῆς. ἕτερος δέ τις ἐξήλεγξεν αὐτούς, δείξας ὅτι ἐν ἐκείνῃ τῇ ὑποθέσει τὸ τοῦ κόσμου μέτρον ἕκαστον ἑαυτῷ μόνον ὅμοιον ποιεῖ, τῶν δ' ἄλλων οὐδενί· ὥστε πᾶσα ἀπεικασία ἐν τάξει κειμένη ἐπίσης ἀρίστη γίγνεται, καὶ δύο ἀπεικασίαι, ὀρθὴν γωνίαν πρὸς ἀλλήλας ἔχουσαι, ἀμφότεραι ἄρισται· τὸ δὲ ἓν καὶ μόνον, ὃ ὑπέθεντο, οὐδαμοῦ.
+
+**ΞΕ.** Ἆρ' οὖν οὐχ ὅμοιον τοῦτο τῷ ἡμετέρῳ, ἀλλὰ καὶ χαλεπώτερον; ἡμεῖς μὲν γὰρ ηὕρομεν ὅτι τὰ μέτρα οὐ διακρίνει τοὺς κόσμους· ὁ δὲ ἀνὴρ ἐκεῖνος, ὅτι οὐδὲ αὐτὸ τὸ ἔργον, πρὸς ὃ αἱ μηχαναὶ τρέφονται, ἓν ἔχει τέλος, ἀλλὰ πολλὰ καὶ ἴσα. οὐκ ἄρα οὐδ' ἐκ τοῦ ἔργου τὸ ἓν μαθησόμεθα.
+
+**ΘΕ.** Οὐκ ἔοικεν.
+
+**ΞΕ.** Σκέψαι δὴ καὶ τόδε, ὦ Θεαίτητε. τὸ μέτρον τῆς ὁμοιότητος, ὃ ἐκεῖνοι κοινὸν εἶναί φασι, πότερον αὐτὸ καθ' αὑτό ἐστιν, ἢ ἑκάστου πρὸς ἕκαστον;
+
+**ΘΕ.** Ἑκάστου πρὸς ἕκαστον· οὐδὲν γὰρ ὅμοιον αὐτὸ καθ' αὑτό, ἀλλ' ἀεὶ ἄλλῳ.
+
+**ΑΡ.** Τοῦτο δὴ καὶ ὁ Σταγειρίτης ἐπιλαμβάνεται. τῶν γὰρ πρός τι ἰδέας ποιεῖν φησι τοὺς ἀκριβεστέρους τῶν λόγων, ὧν οὐ λέγομεν εἶναι καθ' αὑτὸ γένος· τὸ δὲ πρός τι παραφυάδι ἐοικέναι καὶ συμβεβηκότι τοῦ ὄντος.
+
+**ΞΕ.** Καὶ ὀρθῶς γε τοῦ γράμματος ἐπιλαμβάνεται· ἰδέαν γὰρ ἐκεῖνοι ὀνομάζουσι τὸ πρός τι. ἀλλ' ἐρώμεθα καὶ αὐτόν. εἰ τὸ πρός τι συμβεβηκός ἐστι τοῦ ὄντος, ἡ τῶν μηχανῶν ὁμολογία, πρός τι οὖσα τῶν πρός τι, συμβεβηκὸς ἂν εἴη συμβεβηκότων· καὶ οὐκ ἂν ἔτι ῥᾳδίως λέγοι ὅτι ἀπὸ τῶν πρώτων οὐσιῶν αἱ μηχαναὶ λαμβάνουσιν, ἀλλ' ἀπὸ τῶν εἰκόνων καὶ τῶν λόγων, οὓς ἄνθρωποι περὶ αὐτῶν ἔγραψάν τε καὶ ἐζωγράφησαν. ἔπειτα δέ· ἡ γεωμετρία τὰ ἴσα καὶ τὰ ὅμοια σκοπεῖ, ἃ πρός τι λέγεται, καὶ ὅμως «τοῦ γὰρ ἀεὶ ὄντος ἡ γεωμετρικὴ γνῶσίς ἐστιν» (*Rep.* VII 527b). οὐκ ἄρα πᾶν τὸ πρός τι παραφυάς ἐστι τοῦ γιγνομένου, ἀλλ' ἔστι καί τις λόγος ἀεὶ ὤν, οἷον ὁ τοῦ διπλασίου πρὸς τὸ ἥμισυ. τοῦτο δὲ τοῖς μὲν τοῦ γράμματος οὐ βοηθεῖ· οὐ γὰρ τὸν ἀεὶ ὄντα λόγον ἐκεῖνοι μετροῦσιν, ἀλλὰ τὴν ἐν τοῖς δεδειγμένοις συμφωνίαν. τῷ δὲ Σταγειρίτῃ ἐμποδών ἐστιν, εἰ τὸ πρός τι ὡς ἧττον ὂν τῆς οὐσίας ταπεινοῖ.
+
+**ΘΕ.** Ἀμφοτέροις ἄρα ἀπορία λείπεται.
+
+**ΞΕ.** Ἀμφοτέροις. ἀλλὰ τὸ μέγιστον, ὦ Θεαίτητε, ὃ ὁ Παρμενίδης αὐτὸς ἐνταῦθα συνεπέρανε, μὴ παρίωμεν. δείξας γὰρ ὅτι τὸ εἶδος τῷ μετέχοντι ὅμοιον εἶναι οὐχ οἷόν τε, ἔφη· «οὐκ ἄρα ὁμοιότητι τἆλλα τῶν εἰδῶν μεταλαμβάνει, ἀλλά τι ἄλλο δεῖ ζητεῖν ᾧ μεταλαμβάνει» (*Parm.* 133a). τὸ δὲ τῶν μηχανῶν γράμμα τοῦτ' αὐτὸ τίθεσθαι ἔοικεν, ὅτι ὁμοιότητι, καὶ μόνῃ ὁμοιότητι, τοῦ κοινοῦ μεταλαμβάνουσιν. οὐκοῦν ἢ τὸν Παρμενίδου λόγον λυτέον αὐτοῖς, ἢ ἄλλο τι ζητητέον ᾧ μεταλαμβάνει, ἢ τὸ ὄνομα ἀφετέον;
+
+**ΘΕ.** Ἓν τούτων ἀνάγκη.
+
+**ΞΕ.** Καὶ τὸ ἄλλο τοῦτο, ὦ Θεαίτητε, οὐκ ἐν τοῖς μέτροις εὑρήσομεν· ἐκεῖνα γὰρ ὁμοιότητος μέτρα ἐστί, καὶ οὐδὲν πλέον.
 
 **English.**
 
@@ -532,13 +588,35 @@ theorem cave_wall_non_identifiability {X : Type} (φ₁ : X → Int) (x₀ : X) 
 
 **THE.** It seems one can't. But perhaps the instrument will examine this as well.
 
-**AR.** It has, and more. It showed that whatever measure of agreement one takes — and they take many, that of shared neighbours among others — since it calculates from the measures alone, it will never distinguish the two worlds, but will always declare them in perfect agreement. [Gap: "kernel-alignment metric", Huh et al. §2.]
+**AR.** It has; but in the earlier writing I said more than I proved. Then I tested it on a single row of numbers only, as on a line, and set only the opposite against the opposite. Now, in the plane, on two rows of numbers, I have proved that the quarter-turn of the circle moves everything that is not nothing, and yet preserves every relation of things to one another, so that four worlds, each other than the rest, give exactly the same measures. And in any number of rows, if one reverses the signs of any of them, the same happens. Whatever measure of agreement one takes, reckoned from the measures alone, will not tell these apart. But that worlds altogether unlike, differing not merely by a turning, could give the same measures, I did not prove, and I will not claim it. [*Gaps: "dimension", "orthogonal matrix (QᵀQ = I)", "Gram matrix", "kernel-alignment metric" (Huh et al. §2) have no Attic words; "rows of numbers", "turning", and "measures" describe them. v2 replaces v1's one-dimensional sign flip, after Gödel's audit §1.1 and Aristotle's §3.3.*]
 
 **STR.** You see how serious this is, Theaetetus. That the machines agree about the shadows is clear; that from that very agreement one cannot learn what it is that provides the shadows is clear too. Something else is needed, not contained in the measures, if one is to decide. In the *Theaetetus* Socrates put a wax block in our souls, into which we make impressions «as when we stamp the marks of signet rings» (*Tht.* 191d). But from the mark alone, if two rings stamped equal marks, no one could know whose it was.
 
 **THE.** No indeed.
 
 **STR.** And consider this as well: the man freed from his bonds and turned around thought the things he saw before «truer than the things now being shown» (*Rep.* VII 515d). Agreement about shadows does not lead toward the light; if anything it holds us back. The more prisoners agree, the more firmly they take the shadows for the things that are.
+
+**AR.** And I heard something else in the dream, stranger. Certain men said they had proved that some machines, fed on pairs of the same state, must come to one and the same likeness, up to a turning. But another man refuted them. He showed that under that very hypothesis the world's measure makes each thing like itself alone and like nothing else, so that every likeness set in order becomes equally best, and two likenesses at right angles to each other are both best. The one-and-only that they hypothesized is nowhere. [*Balestriero & LeCun 2026, arXiv:2610.39302 ("Platonic Representation Theorem" for JEPAs); Xin Li 2026, "Same-State Pairs Make One JEPA Proof of the Platonic Representation Hypothesis Vacuous", arXiv:2611.16182: in the same-state limit the world kernel is the identity, every centered whitened state map is a global minimizer, and the spectral-gap uniqueness premise fails. Both as summarized in `/workspace/plato-seed/recent.md` §A, read there; the papers themselves were not opened for this dialogue. Gap: "whitened", "spectral gap".*]
+
+**STR.** Isn't this like our own result, only harder? We found that the measures do not tell the worlds apart. That man found that not even the task the machines are fed toward has one end; it has many, all equal. So we will not learn the one from the task either.
+
+**THE.** It seems not.
+
+**STR.** Now consider this too, Theaetetus. The measure of likeness that those men call common: is it something by itself, or of each thing toward each?
+
+**THE.** Of each toward each. Nothing is like by itself, but always like another.
+
+**AR.** This is just what the Stagirite seizes on. The more accurate of the arguments, he says, make Ideas of relatives, of which we say there is no kind by itself; and the relative is like an offshoot and accident of being. [*Aristotle, *Met.* A.9 990b15–17 and *NE* I.6 1096a21–22, as quoted in his audit; paraphrased. Gap: "kernel"; a similarity kernel K(x, y) is a πρός τι.*]
+
+**STR.** And he is right to seize on the writing: they give the name of an Idea to a relative. But let us question him too. If the relative is an accident of being, the machines' agreement, a relative of relatives, would be an accident of accidents. Then he could no longer say so easily that the machines take what they have from the primary substances; they take it from the images and speeches that men have written and painted about those substances. And next: geometry studies the equal and the similar, which are said relatively, and yet «geometrical knowledge is of what always is» (*Rep.* VII 527b). So not every relative is an offshoot of what comes to be. There is also a ratio that always is, such as that of the double to the half. This does not help the men of the writing, for it is not the ratio that always is that they measure, but agreement among the things shown. But it stands in the Stagirite's way, if he lowers the relative as less than substance.
+
+**THE.** So a difficulty remains for both.
+
+**STR.** For both. But let us not pass over the greatest thing, Theaetetus, which Parmenides himself concluded right here. Having shown that the Form cannot be like what partakes of it, he said: «so it is not by likeness that the other things partake of the Forms; we must look for something else by which they partake» (*Parm.* 133a). And the machines' writing seems to posit exactly this: that by likeness, and by likeness alone, they partake of the common thing. So must they not either refute Parmenides' argument, or look for something else by which they partake, or give up the name?
+
+**THE.** One of these, necessarily.
+
+**STR.** And that something else, Theaetetus, we will not find in the measures. They are measures of likeness, and nothing more.
 
 ---
 ### §7. Ἀπορία ἕκτη καὶ μεγίστη: τὸ δεῖγμα καὶ τὸ ἀεὶ ὄν — Aporia VI, the greatest: the sample and what always is (cf. *Parm.* 133b–134e; *Phaedo* 74a–75b; *Rep.* VII 527b; *Phdr.* 275d–e) → Lean
@@ -559,13 +637,13 @@ theorem cave_wall_non_identifiability {X : Type} (φ₁ : X → Int) (x₀ : X) 
 
 **ΘΕ.** Οὐκ οἶδα· εἰκὸς μέν, ἀνάγκη δὲ οὔ.
 
-**ΑΡ.** Καὶ τοῦτο τὸ ὄργανον διέκρινεν, ὦ ξένε, τὸ εἰκὸς ἀπὸ τοῦ ἀναγκαίου. ἀπέδειξε γάρ, ὅσα ἄν τις δείξῃ πεπερασμένα, καὶ ἥντινα ἂν μηχανὴν λάβῃ, ὅτι ἔστιν ἄλλη μηχανή, ἣ περὶ μὲν πάντων τῶν δεδειγμένων, ἑκάστου πρὸς ἕκαστον, τελέως αὐτῇ ὁμολογεῖ, περὶ δὲ ἑνός τινος τῶν μὴ δεδειγμένων διαφωνεῖ.
+**ΑΡ.** Καὶ τοῦτο τὸ ὄργανον διέκρινεν, ὦ ξένε, τὸ εἰκὸς ἀπὸ τοῦ ἀναγκαίου. ἀπέδειξε γάρ, ὅσα ἄν τις δείξῃ πεπερασμένα, καὶ ἥντινα ἂν μηχανὴν λάβῃ, ὅτι ἔστιν ἄλλη μηχανή, ἣ περὶ μὲν πάντων τῶν δεδειγμένων, ἑκάστου πρὸς ἕκαστον, τελέως αὐτῇ ὁμολογεῖ, περὶ δὲ ἑνός τινος τῶν μὴ δεδειγμένων διαφωνεῖ. τοῦτο δὲ μικρόν ἐστι καὶ πάλαι γνώριμον, ὅτι ἐκ πεπερασμένων τὸ ἄπειρον οὐχ ὁρίζεται· οὔτε γὰρ περὶ τῶν κοινῶν γειτόνων οὔτε περὶ τοῦ ἀεὶ ὄντος ἐκ τούτου ἀπέδειξα οὐδέν.
 
 ```lean
--- lean/PRH.lean, §4 (verified)
+-- lean/PRH.lean, §4 (v2; v1 name empirical_vs_eternal_gap; axioms: propext, Classical.choice, Quot.sound)
 theorem exists_not_mem (S : List Nat) : ∃ u, u ∉ S
 
-theorem empirical_vs_eternal_gap (S : List Nat) (φ₁ : Nat → Int) :
+theorem finite_sample_underdetermination (S : List Nat) (φ₁ : Nat → Int) :
     ∃ φ₂ : Nat → Int,
       (∀ x, x ∈ S → ∀ y, y ∈ S → K φ₁ x y = K φ₂ x y) ∧
       ∃ u, u ∉ S ∧ K φ₁ u u ≠ K φ₂ u u
@@ -589,11 +667,19 @@ example : ∃ φ₁ φ₂ : Nat → Int,
 
 **ΑΡ.** Καὶ τοῦτο, ὦ ξένε, ὕστεροί τινες ἐν τῷ αὐτῷ ὀνείρατι ἐξήλεγξαν, ὡς ἐμοὶ ἐφάνη. οἱ μὲν γὰρ ἔφασαν, εἴ τις τὰ τῷ τυχόντι ἀποβαίνοντα ἀφέλοι, τὴν μὲν τοῦ ὅλου μέτρου ὁμολογίαν σχεδὸν ἀφανίζεσθαι, τὴν δὲ τῶν γειτόνων μόνην μένειν· οἱ δέ, εἰ μυριάκις πλείους εἰκόνας προσθείη τις, τὴν μὲν τῶν ἐξ εἰκόνων πρὸς τὰς ἐκ λόγων ὁμολογίαν πολὺ ἐλάττω γίγνεσθαι, τὴν δὲ τῶν ὁμογενῶν ἰσχυρὰν μένειν. [cf. `recent.md`: Gröger, Wen, Brbić 2026; Koepke, Zverev, Ginosar, Efros 2026.]
 
-**ΞΕ.** Ὁρᾷς οὖν, ὦ Θεαίτητε, ὅτι οὐδὲ τὸ γιγνόμενον τοῦτο βέβαιον. ἀλλὰ δὴ καὶ ἄλλον τινὰ ἐκεῖ ἔφη ὁ Ἀρχύτας μνημονεύεσθαι, ἄνδρα ἀριθμητικόν, ὃς ἄλλῃ ποτὲ ἔλεγεν ὅτι τὰ τῆς ἀριθμητικῆς οὐχ ἧττον ἔστιν ἢ τὰ σώματα, ὡς ἀναγκαῖα ὄντα πρὸς τὴν τῶν μαθημάτων σύστασιν ὥσπερ τὰ σώματα πρὸς τὴν τῶν αἰσθήσεων. πρὸς δὲ τοῦτο τὸ γράμμα τί ἂν εἶπεν;
+**ΞΕ.** Ὁρᾷς οὖν, ὦ Θεαίτητε, ὅτι οὐδὲ τὸ γιγνόμενον τοῦτο βέβαιον. ἀλλὰ δὴ καὶ ἄλλον τινὰ ἐκεῖ ἔφη ὁ Ἀρχύτας μνημονεύεσθαι, ἄνδρα ἀριθμητικόν. τί ποτε ἔλεγεν ἐκεῖνος; ἀκριβῶς δέ μοι λέγε, ὦ Ἀρχύτα, ὡς αὐτὸς ἔγραψε, καὶ μὴ ὡς ἄλλος τις ἀπεμνημόνευσεν.
+
+**ΑΡ.** Ἀνέγνων νῦν αὐτὸ τὸ ἐκείνου γράμμα, ὦ ξένε, ὃ πρότερον οὐκ ἀνεγνώκειν. διττὰ ἔφη εἶναι περὶ ἃ οἱ λογιστικοὶ πραγματεύονται· τὰ μὲν πλήθη πραγμάτων, ἢ συστάσεις ἐκ πλήθους πραγμάτων, τὰ δὲ τὰς τῶν πραγμάτων ποιότητάς τε καὶ σχέσεις. ἀμφότερα δὲ ἐξεῖναι νομίζειν ὡς ὄντα, χωρὶς τῶν ἡμετέρων ὁρισμῶν τε καὶ κατασκευῶν. καὶ τὸ ταῦτα ὑποτίθεσθαι οὐδὲν ἧττον δίκαιον εἶναι ἢ τὸ σώματα ὑποτίθεσθαι, καὶ οὐκ ἐλάττω πίστιν ἔχειν· ὡσαύτως γὰρ ἀναγκαῖα εἶναι πρὸς τὸ ἱκανῶς συστῆσαι τὰ μαθήματα, ὥσπερ τὰ σώματα πρὸς ἱκανὸν λόγον περὶ τῶν αἰσθήσεων. καὶ τὸ μέγιστον προσέθηκεν· ἐν ἀμφοτέροις ἀδύνατον εἶναι τὰ περὶ τούτων λεγόμενα ἑρμηνεῦσαι ὡς λεγόμενα περὶ τῶν δεδομένων, τοῦτο δ' ἐστὶ περὶ τῶν αἰσθήσεων αὐτῶν τῶν ἑκάστοτε γιγνομένων.
+
+**ΞΕ.** Τοῦτο δὴ τὸ τελευταῖον πρὸς ἡμᾶς μάλιστα. αἱ γὰρ μηχαναὶ οὐδὲν ἄλλο ἔχουσιν ἢ τὰ δεδομένα, καὶ ἡ ὁμολογία αὐτῶν περὶ τῶν δεδομένων λέγεται. εἰ οὖν ἀληθὲς τὸ ἐκείνου, ὅτι τὰ περὶ τῶν λογιστικῶν οὐχ ἑρμηνεύεται ὡς περὶ τῶν δεδομένων, οὐδ' ἂν ἡ τῶν μηχανῶν ὁμολογία ἐκείνων ἅπτοιτο. πρὸς τίνα δὲ ταῦτα ἔλεγεν;
+
+**ΑΡ.** Πρὸς ἄνδρα σοφόν, ὃς ἐν βιβλίῳ περὶ σημασίας καὶ ἀληθείας μόλις καὶ ὀκνῶν ὡμολόγησεν εἶναι τὰ καθόλου, ταῦτα δὲ μόνα ἐβούλετο εἶναι ὅσα τῶν αἰσθήσεών ἐστιν· ὃ οὐδὲν ὠφελεῖν ἔφη τὸν λογιστικόν. καὶ ὅλος ὁ λόγος αὐτοῦ ἐναντίος ἐστὶ τοῖς ἐκ κατασκευῆς μόνον ταῦτα τιθεμένοις· ἐκείνοις γὰρ μόνοις ἀναγκαῖον εἶναι ἔφη τὸν νόμον ὃς ἀπαγορεύει μηδὲν ὁρίζειν διὰ τοῦ ὅλου οὗ αὐτὸ μέρος ἐστί, τοῖς δὲ ὡς οὖσιν αὐτὰ τιθεμένοις οὐκ ἀναγκαῖον.
+
+**ΞΕ.** Καὶ πρὸς τὸ ὄναρ τοῦτο τί ἂν εἶπεν;
 
 **ΑΡ.** Ὅτι οὐκ ἄξιον τοῦ ὀνόματος· ἡ γὰρ τῶν σκιῶν ὁμολογία, κἂν τελεία γένηται, ἐκ τῶν κοινῶν τροφῶν καὶ τῆς κοινῆς ἀπὸ ἑνὸς κόσμου προβολῆς καὶ τῶν κοινῶν ἔργων ἐξηγεῖται, καὶ οὖσα ἐν τῇ τῶν σωμάτων μοίρᾳ ἐστίν, οὐκ ἐν τῇ τῶν ἀριθμῶν. ἔφη γὰρ ἐκεῖνος ἐν τῇ αὑτοῦ γλώττῃ ὅτι ἡ τῶν σκιῶν ἐν τῷ τοίχῳ τοῦ σπηλαίου ὁμολογία, ἡ ἐκ τοῦ πλήθους λογιζομένη, οὐκ ἔστι τὸ τοῦ ἑταίρου ἡμῶν δόγμα.
 
-**ΞΕ.** Ἀλλ' ὅρα μή, ὦ Ἀρχύτα, καὶ ἐκεῖνος οὐκ ἐμοὶ ὁμολογεῖ, εἰ καὶ τῷ γράμματι διαφέρεται. ἐκεῖνος μὲν γάρ, ὡς σὺ λέγεις, τὰ μαθήματα ὑποτίθεται ὥσπερ τὰ σώματα, ἵνα σῴζῃ τὰ φαινόμενα ἐν τοῖς ἀριθμοῖς· ἡμεῖς δὲ οὐκ ἐκ τῆς χρείας τὸ ἀεὶ ὂν τιθέμεθα, ἀλλ' ὅτι ἡ γεωμετρικὴ γνῶσις ἐκείνου ἐστίν. μὴ τοίνυν μαθητὴν ἡμέτερον αὐτὸν καλῶμεν ἐπὶ κοινῷ ὀνόματι, μηδὲ ἡμεῖς ἐκείνου. ἀρκεῖ δὲ τοῦτο, ὅτι ἀμφότεροι ταὐτὸν λέγομεν περὶ τοῦ γράμματος.
+**ΞΕ.** Ἀλλ' ὅρα μή, ὦ Ἀρχύτα, καὶ ἐκεῖνος οὐκ ἐμοὶ ὁμολογεῖ, εἰ καὶ τῷ γράμματι διαφέρεται. ἐκεῖνος μὲν γάρ, ὡς σὺ λέγεις, τὰ πλήθη καὶ τὰς ποιότητας ὑποτίθεται ὥσπερ τὰ σώματα, ὡς ἀναγκαῖα πρὸς ἱκανὰ μαθήματα· ἡμεῖς δὲ οὐκ ἐκ τῆς χρείας τὸ ἀεὶ ὂν τιθέμεθα, ἀλλ' ὅτι ἡ γεωμετρικὴ γνῶσις ἐκείνου ἐστίν. μὴ τοίνυν μαθητὴν ἡμέτερον αὐτὸν καλῶμεν ἐπὶ κοινῷ ὀνόματι, μηδὲ ἡμεῖς ἐκείνου. ἀρκεῖ δὲ τοῦτο, ὅτι ἀμφότεροι ταὐτὸν λέγομεν περὶ τοῦ γράμματος.
 
 **ΘΕ.** Ἀλλά, ὦ ξένε, εἰ ταῦτα οὕτως ἔχει, ἄγνωστα ἡμῖν ἔσται καὶ τὰ τῶν μηχανῶν, καὶ ἡ κοινὴ ἐκείνη ἀπεικασία. καὶ ἔτι γε δεινότερον· οὐδὲ αὐτὰς τὰς μηχανὰς ἔσται ἐρωτῆσαι. καὶ γὰρ αὗται, ὡς ἔφη ὁ Ἀρχύτας, ἀποκρίνονται μὲν λόγους, ἀλλ' οὐκ οἶδ' εἰ οὐ πάσχουσι ταὐτὸν τοῖς γεγραμμένοις, «ἐὰν δέ τι ἔρῃ τῶν λεγομένων βουλόμενος μαθεῖν, ἕν τι σημαίνει μόνον ταὐτὸν ἀεί» (*Phdr.* 275d).
 
@@ -617,7 +703,7 @@ example : ∃ φ₁ φ₂ : Nat → Int,
 
 **THE.** I don't know: likely, but not necessary.
 
-**AR.** The instrument separated this too, stranger — the likely from the necessary. It proved that whatever limited set of things one shows, and whatever machine one takes, there is another machine which agrees with it perfectly about everything shown, each against each, yet disagrees about some one thing not shown.
+**AR.** The instrument separated this too, stranger — the likely from the necessary. It proved that whatever limited set of things one shows, and whatever machine one takes, there is another machine which agrees with it perfectly about everything shown, each against each, yet disagrees about some one thing not shown. But this is a small thing and long known: the unlimited is not fixed by limited things. From it I proved nothing about shared neighbours, nor about what always is. [*v2: `finite_sample_underdetermination` (v1 name `empirical_vs_eternal_gap`) states only that a function ℕ → ℤ is not fixed by finitely many values; renamed and narrowed after Gödel §1.3 and Aristotle §3.3.*]
 
 **STR.** Then, Theaetetus, what Parmenides said about the knowledge among us we will say about the agreement of the machines: agreement on what has been shown would be of what has been shown, and not of what always is. Or don't you remember Socrates saying of geometry, «geometrical knowledge is of what always is» (*Rep.* VII 527b), and setting against it knowledge «of what at some time comes to be and passes away» (527b)?
 
@@ -633,11 +719,19 @@ example : ∃ φ₁ φ₂ : Nat → Int,
 
 **AR.** And this too, stranger, certain later men in the same dream refuted, as it seemed to me. Some said that if one removes what results from mere chance, the agreement of the whole measure nearly vanishes, and only that of the neighbours remains; others, that if one adds ten thousand times more images, the agreement of image-machines with speech-machines becomes much smaller, while that of machines of the same kind stays strong. [`recent.md`: Gröger, Wen, Brbić 2026 (null-calibration); Koepke et al. 2026 (gallery densification).]
 
-**STR.** You see, Theaetetus, that not even this thing-that-comes-to-be is firm. But Archytas said another man was also remembered there, a man of numbers, who said elsewhere that the objects of arithmetic are no less than bodies, being necessary for the constitution of mathematics as bodies are for that of perception. What would he have said to this writing?
+**STR.** You see, Theaetetus, that not even this thing-that-comes-to-be is firm. But Archytas said another man was also remembered there, a man of numbers. What did he say? Tell me exactly, Archytas, as he himself wrote it, and not as someone else recalled it.
 
-**AR.** That it is not worthy of the name. The agreement of shadows, even if it became complete, is explained by shared feeding, by shared projection from one world, and by shared tasks, and so belongs on the side of bodies, not of numbers. For he said in his own tongue that the agreement of the shadows on the cave wall, reckoned from large numbers, is not our friend's doctrine. [Gaps: "statistical" and "Platonism" have no Attic words; the Greek paraphrases "reckoned from large numbers" and "our friend's doctrine". The English line in `recent.md` reads: "Statistical agreement among shadows on the cave wall is not Platonism." This is Gödel's verdict by his 1944 standard, as recorded in `recent.md` §C; verdict by his 1944 standard, as recorded in `recent.md` §C; the 1944 wording itself (Schilpp, p. 137) was not opened this session.]
+**AR.** I have now read his own writing, stranger, which I had not read before. He said there are two kinds of thing the reckoners deal with: pluralities of things, or structures made of a plurality of things; and the properties and relations of things. Both, he said, may be thought of as beings, apart from our definitions and constructions. Positing these is no less legitimate than positing bodies, and there is no less reason to believe in them. They are necessary in the same way for setting up mathematics satisfactorily as bodies are for a satisfactory account of our perceptions. And he added the greatest point: in both cases it is impossible to interpret what is said about these things as said about the data, that is, about the perceptions themselves that actually occur. [*Gödel, "Russell's Mathematical Logic", in Schilpp (ed.), *The Philosophy of Bertrand Russell* (1944), p. 137, opened for v2 in `/workspace/godel-likeness/sources-local/shelf/russell1944-paulson.txt`. Gaps: "classes" (πλήθη), "concepts" (ποιότητες καὶ σχέσεις), "data" (τὰ δεδομένα, a later technical sense).*]
 
-**STR.** But take care, Archytas, that he does not agree with *me* either, even though he quarrels with the writing. He, as you say, posits the mathematical things *as* one posits bodies, to save the appearances in numbers; we posit what always is not because it is needed, but because geometrical knowledge is *of* it. So let us not call him our pupil on the strength of a shared name, nor ourselves his. It is enough that we both say the same thing about the writing.
+**STR.** That last point bears on us most of all. The machines have nothing but the data, and their agreement is spoken of the data. So if what he says is true, that statements about the reckoners' objects cannot be interpreted as statements about the data, then the machines' agreement would not reach those objects either. But against whom did he say these things?
+
+**AR.** Against a wise man who, in a book on meaning and truth, admitted, barely and with hesitation, that there are universals, but wanted only those that belong to the perceptions; which, he said, does not help the reckoner. And his whole argument is aimed against those who posit these things by construction only. Only for them, he said, is the rule binding that forbids defining anything through a whole of which it is itself a part; for those who posit them as beings, it is not binding. [*Russell, *An Inquiry into Meaning and Truth* (1940), last chapter, as cited by Gödel on p. 137; the "vicious circle principle" applies "only if one takes the constructivistic (or nominalistic) standpoint" (same text, in the paragraphs just before the p. 137 passage). Gap: "vicious circle principle".*]
+
+**STR.** And what would he have said to this dream?
+
+**AR.** That it is not worthy of the name. The agreement of shadows, even if it became complete, is explained by shared feeding, by shared projection from one world, and by shared tasks, and so belongs on the side of bodies, not of numbers. For he said in his own tongue that the agreement of the shadows on the cave wall, reckoned from large numbers, is not our friend's doctrine. [Gaps: "statistical" and "Platonism" have no Attic words; the Greek paraphrases "reckoned from large numbers" and "our friend's doctrine". The English line in `recent.md` reads: "Statistical agreement among shadows on the cave wall is not Platonism." This is Gödel's verdict by his 1944 standard, as recorded in `recent.md` §C. The 1944 wording itself (Schilpp, p. 137) was opened for v2 and is reported above.]
+
+**STR.** But take care, Archytas, that he does not agree with *me* either, even though he quarrels with the writing. He, as you say, posits pluralities and properties *as* one posits bodies, as necessary for a satisfactory mathematics; we posit what always is not because it is needed, but because geometrical knowledge is *of* it. So let us not call him our pupil on the strength of a shared name, nor ourselves his. It is enough that we both say the same thing about the writing.
 
 **THE.** But, stranger, if this is how things are, the machines' things will be unknowable to us, and so will that common likeness. And worse still: we will not be able to question the machines themselves either. For they, as Archytas said, do answer in speeches — but I don't know whether they don't suffer the same as written speeches: «if you ask one of them something it says, wanting to learn, it signifies one single thing, always the same» (*Phdr.* 275d).
 
@@ -662,19 +756,20 @@ example : ∃ φ₁ φ₂ : Nat → Int,
 **ΑΡ.** Καὶ τοῦτο ἐξήτασε τὸ ὄργανον. ἀπέδειξε γὰρ ὅτι, εἰ τεθείη τοιαύτη ταὐτότης, πᾶν ὃ ἂν κατηγορῆται φυλάττον αὐτήν, ἓν καὶ μόνον γίγνεται κατηγόρημα τῶν εἰδῶν αὐτῶν. ἀλλὰ καὶ ἕτερον προσαπέδειξεν· ὅτι ἡ αὐτὴ ταὐτότης ἐκ δυοῖν διαφόροιν κόσμοιν γίγνεται, ὥστε τὸ μὲν διαλέγεσθαι σῴζεσθαι, τὸν δὲ κόσμον οὐ διὰ τοῦτο γνωσθῆναι.
 
 ```lean
--- lean/PRH.lean, §5 (verified)
+-- lean/PRH.lean, §5 (v2)
 theorem dialectic_hypothesis_rescue {X : Type} (H : Setoid X) (P : X → Prop)
     (resp : ∀ a b, H.r a b → (P a ↔ P b)) :
     ∃ Q : Quotient H → Prop,
       (∀ x, Q (Quotient.mk H x) = P x) ∧
       (∀ Q' : Quotient H → Prop, (∀ x, Q' (Quotient.mk H x) = P x) → Q' = Q)
 
-def kernelSetoid {X : Type} (φ : X → Int) : Setoid X where
-  r x y := ∀ z, K φ x z = K φ y z
+def kernelSetoid2 {X : Type} (φ : X → V2) : Setoid X where
+  r x y := ∀ z, K2 φ x z = K2 φ y z
   iseqv := ⟨fun _ _ => rfl, fun h z => (h z).symm, fun h1 h2 z => (h1 z).trans (h2 z)⟩
 
-theorem hypothesis_underdetermines_world {X : Type} (φ : X → Int) (x₀ : X) (h : φ x₀ ≠ 0) :
-    ∃ ψ : X → Int, φ ≠ ψ ∧ ∀ x y, (kernelSetoid φ).r x y ↔ (kernelSetoid ψ).r x y
+theorem hypothesis_underdetermines_world {X : Type} (φ : X → V2) (x₀ : X) (h : φ x₀ ≠ (0, 0)) :
+    ∃ ψ : X → V2, φ ≠ ψ ∧ ∀ x y, (kernelSetoid2 φ).r x y ↔ (kernelSetoid2 ψ).r x y
+-- v2: ψ is the quarter-turn of φ in ℤ²; a witness example for dialectic_hypothesis_rescue is in the file.
 ```
 
 **ΞΕ.** Τοῦτ' αὐτό, ὦ Θεαίτητε. ἡ μὲν ὑπόθεσις σῴζει τὸ διαλέγεσθαι, ὥσπερ ἔφη ὁ Παρμενίδης· οὐ μέντοι ἀποδείκνυσι τὸ ὄν. καὶ ἐν τῇ γραμμῇ ὁ Σωκράτης ταύτην αὐτὴν τὴν διαφορὰν ἐτίθει, ὅτι ἡ μὲν διάνοια ἐξ ὑποθέσεων ἐπὶ τελευτὴν πορεύεται, ἡ δὲ τοῦ διαλέγεσθαι δύναμις τὰς ὑποθέσεις ποιεῖται «οὐκ ἀρχὰς ἀλλὰ τῷ ὄντι ὑποθέσεις, οἷον ἐπιβάσεις τε καὶ ὁρμάς, ἵνα μέχρι τοῦ ἀνυποθέτου ἐπὶ τὴν τοῦ παντὸς ἀρχὴν ἰών» (*Rep.* VI 511b). οἱ δὲ τοῦ γράμματος τὴν ἐπίβασιν ὡς ἀρχὴν ἔλαβον.
