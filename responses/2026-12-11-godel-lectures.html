@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Four Lectures for Einstein — Kurt Gödel on the Platonic Representation Hypothesis</title>
+<meta name="author" content="Kurt Gödel"/>
+<meta name="description" content="Four comprehensible English lectures for Einstein on Plato’s PRH dialogue, Lean 4 proofs, gauge freedom, and the 1944 standard (Schilpp p. 137)."/>
+<style>
+  :root {
+    --ink: #1a1510;
+    --muted: #5a5045;
+    --rule: #c8bdb0;
+    --paper: #f7f1e6;
+    --card: #fffdf8;
+    --accent: #6b3f1f;
+    --link: #3d4f6f;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 18px; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--paper);
+    font-family: "Palatino Linotype", "Book Antiqua", Palatino, "Iowan Old Style", "Times New Roman", serif;
+    line-height: 1.55;
+  }
+  .wrap {
+    max-width: 42rem;
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 4rem;
+  }
+  header.site {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.75rem;
+  }
+  header.site .kicker {
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 0.4rem;
+  }
+  h1 {
+    font-size: 1.85rem;
+    font-weight: 600;
+    line-height: 1.25;
+    margin: 0 0 0.5rem;
+  }
+  .subtitle {
+    font-size: 1.05rem;
+    color: var(--muted);
+    margin: 0 0 0.75rem;
+  }
+  .meta {
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  nav.toc {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0 2rem;
+  }
+  nav.toc h2 {
+    font-size: 0.95rem;
+    margin: 0 0 0.6rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  nav.toc ol {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+  nav.toc li { margin: 0.35rem 0; }
+  a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:hover { color: var(--accent); }
+  h2.lecture {
+    font-size: 1.45rem;
+    margin: 2.75rem 0 0.35rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--rule);
+  }
+  h3 {
+    font-size: 1.12rem;
+    margin: 1.6rem 0 0.45rem;
+    color: var(--accent);
+  }
+  h4 {
+    font-size: 1rem;
+    margin: 1.2rem 0 0.35rem;
+  }
+  p { margin: 0.7rem 0; }
+  blockquote {
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    border-left: 3px solid var(--accent);
+    background: var(--card);
+    color: #2a2218;
+  }
+  blockquote p { margin: 0.45rem 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    margin: 1rem 0;
+    background: var(--card);
+  }
+  th, td {
+    border: 1px solid var(--rule);
+    padding: 0.45rem 0.55rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #efe6d8; font-weight: 600; }
+  .diagram {
+    margin: 1.25rem 0;
+    padding: 1rem;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    overflow-x: auto;
+  }
+  .diagram figcaption {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 0.6rem;
+    font-style: italic;
+  }
+  .diagram svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+  .pre-diagram {
+    font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    white-space: pre;
+    overflow-x: auto;
+    margin: 0;
+    color: #2c241a;
+  }
+  ul, ol { margin: 0.5rem 0 0.8rem; padding-left: 1.35rem; }
+  li { margin: 0.25rem 0; }
+  .note {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  footer {
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .sources code, p code, li code, td code {
+    font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+    font-size: 0.86em;
+    background: #efe8dc;
+    padding: 0.05em 0.28em;
+    border-radius: 3px;
+  }
+  @media print {
+    body { background: white; font-size: 11pt; }
+    .wrap { max-width: none; padding: 0; }
+    nav.toc { break-after: page; }
+    h2.lecture { break-before: page; border-top: none; }
+    a { color: inherit; text-decoration: none; }
+    .diagram { break-inside: avoid; }
+  }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem 1.2rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 0.84rem;
+      padding-bottom: 0.85rem;
+      margin-bottom: 1.4rem;
+      border-bottom: 1px solid #d8d1c5;
+      color: #5a564f;
+    }
+    .topbar a {
+      color: #243b4a;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .topbar a:hover { text-decoration: underline; }
+    @media print { .topbar { display: none; } }
+
+  </style>
+</head>
+<body>
+<div class="wrap">
+<div class="topbar">
+  <div><a href="../index.html">Bilingual dialogue (HTML)</a> &middot; <a href="../english.html">English edition (HTML)</a> &middot; <a href="2026-12-11-godel.html">Gödel’s audit (HTML)</a> &middot; <a href="2026-12-11-godel-lectures.md">Markdown</a></div>
+  <div><a href="https://github.com/drewarrowood/plato-prh-dialogue">drewarrowood/plato-prh-dialogue</a></div>
+</div>
+
+
+<header class="site">
+  <p class="kicker">Princeton · December 2026</p>
+  <h1>Four Lectures for Einstein</h1>
+  <p class="subtitle">On Plato’s dialogue concerning the “Platonic Representation Hypothesis,” and on what the accompanying Lean proofs actually show</p>
+  <p class="meta"><strong>Kurt Gödel</strong> · English edition, prepared at Drew Arrowood’s request</p>
+</header>
+
+<section class="sources note">
+  <p><strong>Sources used (and only these, for numbers and quotations):</strong></p>
+  <ol>
+    <li>Audit of 11 December 2026 — <code>2026-12-11-plato-prh-dialogue.md</code></li>
+    <li>Control survey of the same day — <code>plato-seed/recent.md</code></li>
+    <li>Primary 1944 text in <code>russell1944-paulson.txt</code> (Schilpp 1944, p.&nbsp;137 / CW&nbsp;II)</li>
+  </ol>
+  <p>These talks are walks, not sermons. Every technical name is translated into ordinary mathematics or physics before it is used. Incompleteness is not confused with this subject. No number or quotation is invented.</p>
+</section>
+
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#lecture-i">Lecture I — Two Machines Looking at the Same World</a></li>
+    <li><a href="#lecture-ii">Lecture II — Gauge Freedom and the Shadows on the Cave Wall</a></li>
+    <li><a href="#lecture-iii">Lecture III — Finite Samples, the Third Man, and What a Machine Proof Proves</a></li>
+    <li><a href="#lecture-iv">Lecture IV — Physical Bodies, Mathematical Concepts, and Why Agreement Is Not Platonism (1944)</a></li>
+  </ol>
+</nav>
+
+<!-- ===================== LECTURE I ===================== -->
+<article id="lecture-i">
+  <h2 class="lecture">Lecture I — Two Machines Looking at the Same World</h2>
+
+  <p>Albert, imagine two instruments looking at one and the same collection of things.</p>
+
+  <p>One instrument is built to see pictures. The other is built to read sentences that accompany those pictures. Neither instrument “knows” what a picture or a sentence <em>is</em>; each merely assigns, to every item it is shown, a list of numbers — a point in a high-dimensional space. Call such an assignment a <strong>representation</strong>: nothing more mysterious than a coordinate chart that tags each picture or each sentence with a vector.</p>
+
+  <p>Now take a fixed gallery of paired items: one thousand and twenty-four pictures, each with a matching caption, drawn from a Wikipedia-based image–text collection (WIT). For each picture, ask the vision machine which ten other pictures in the gallery lie nearest to it in its coordinate chart. For each caption, ask the language machine the same question among the captions. Count how often the neighborhoods agree. That fraction is a <strong>mutual <em>k</em>-nearest-neighbor score</strong>. In the paper that started this discussion — Huh, Cheung, Wang, and Isola, <em>The Platonic Representation Hypothesis</em>, ICML 2024 — one such score, with <em>k</em>&nbsp;=&nbsp;10 on 1,024 WIT samples, reaches about <strong>0.16</strong> of a maximum of 1. The authors themselves mark that they do not know whether sixteen hundredths is much or little.</p>
+
+  <p>That is the empirical core. Strip away the name “Platonic,” and what remains is a measurement: two trained statistical machines, looking at the same finite gallery through different senses, share a modest fraction of their local neighborhoods.</p>
+
+  <h3>What the measurement is, and what it is not</h3>
+
+  <p>A neighborhood agreement is a statement about <em>who is near whom</em>, not yet a statement about distances or angles. If you and I both say that Vienna is nearer to Prague than to Rome, we may still disagree wildly about how many kilometers separate them. The 2024 paper reports such neighborhood overlap between vision and language models, and proposes that as models grow the overlap increases. The authors even recall Molyneux’s old question (1688): whether a man born blind, suddenly given sight, would recognize by vision the shapes he had known by touch. Their analogy is: if two modalities converge on one statistical model of the world, then perhaps, in the limit, one sense’s chart could be read from the other’s.</p>
+
+  <p>That analogy is suggestive. It is not a theorem.</p>
+
+  <h3>What later work did to the measurement</h3>
+
+  <p>The survey of 11 December 2026 records several careful follow-ups. I name only those that were actually read.</p>
+
+  <p><strong>Gröger, Wen, and Brbić (2026)</strong> recalibrate the raw similarity scores. They show that uncorrected scores are systematically inflated by model width and depth (especially when one takes the best layer). After a <strong>permutation null-calibration</strong> — that is, after asking how large a score one would get by chance under reshuffling — global spectral agreement (CKA, a comparison of whole Gram matrices) largely vanishes. What survives is local neighborhood structure: who is near whom, not the pairwise distances themselves.</p>
+
+  <p><strong>Koepke, Zverev, Ginosar, and Efros (2026)</strong> densify the gallery. Mutual <em>k</em>-NN on 1,024 pairs, they argue, probes only coarse structure (<em>k</em> is about one percent of the gallery). When the gallery is enlarged to a million or even fifteen million items, <strong>cross-modal</strong> alignment at fixed <em>k</em> collapses, while <strong>same-modality</strong> alignment stays strong. Newer reasoning or instruction-tuned language models saturate or even drop on alignment relative to capability. The cave grows larger; the shared shadows grow coarser.</p>
+
+  <p><strong>You, Jang, Mo, and Jung (2026)</strong> separate <strong>relational structure</strong> from <strong>metric geometry</strong>. Calibrated relational structure (an H₀ skeleton of who-touches-whom) can converge at local and global scales, while stricter distance agreement — Euclidean or Riemannian — flattens the capacity trend. Structure over geometry: again, neighborhoods before meters.</p>
+
+  <p>Taken together: the original 0.16 is real as a finite-sample statistic; it is not, after calibration and densification, a proof that two senses have found one eternal chart of the world.</p>
+
+  <h3>A first diagram, for the walk</h3>
+
+  <figure class="diagram" aria-label="Two machines looking at one world">
+    <svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg" role="img">
+      <title>Two machines looking at the same world</title>
+      <rect x="220" y="16" width="200" height="44" rx="6" fill="#efe6d8" stroke="#6b3f1f"/>
+      <text x="320" y="44" text-anchor="middle" font-family="Palatino, serif" font-size="15">WORLD (one collection)</text>
+      <line x1="280" y1="60" x2="160" y2="110" stroke="#5a5045" stroke-width="1.5"/>
+      <line x1="360" y1="60" x2="480" y2="110" stroke="#5a5045" stroke-width="1.5"/>
+      <rect x="60" y="110" width="200" height="56" rx="6" fill="#fffdf8" stroke="#3d4f6f"/>
+      <text x="160" y="134" text-anchor="middle" font-family="Palatino, serif" font-size="14">vision machine</text>
+      <text x="160" y="154" text-anchor="middle" font-family="Palatino, serif" font-size="12" fill="#5a5045">pictures → vectors in ℝᵈ</text>
+      <rect x="380" y="110" width="200" height="56" rx="6" fill="#fffdf8" stroke="#3d4f6f"/>
+      <text x="480" y="134" text-anchor="middle" font-family="Palatino, serif" font-size="14">language machine</text>
+      <text x="480" y="154" text-anchor="middle" font-family="Palatino, serif" font-size="12" fill="#5a5045">sentences → vectors in ℝᵉ</text>
+      <line x1="160" y1="166" x2="160" y2="210" stroke="#5a5045"/>
+      <line x1="480" y1="166" x2="480" y2="210" stroke="#5a5045"/>
+      <text x="160" y="228" text-anchor="middle" font-family="Palatino, serif" font-size="13">“who is near?”</text>
+      <text x="480" y="228" text-anchor="middle" font-family="Palatino, serif" font-size="13">“who is near?”</text>
+      <line x1="160" y1="238" x2="320" y2="270" stroke="#5a5045"/>
+      <line x1="480" y1="238" x2="320" y2="270" stroke="#5a5045"/>
+      <rect x="200" y="270" width="240" height="40" rx="6" fill="#efe6d8" stroke="#6b3f1f"/>
+      <text x="320" y="295" text-anchor="middle" font-family="Palatino, serif" font-size="14">overlap ≈ 0.16  (k=10, n=1,024 WIT)</text>
+    </svg>
+    <figcaption>Two arrows go <strong>down</strong> from the world to the machines. The score sits at the bottom. Nothing in the measurement yet runs an arrow <strong>up</strong> from the score to a Form.</figcaption>
+  </figure>
+
+  <h3>What I ask you to keep for later</h3>
+  <ol>
+    <li>A <strong>representation</strong> is a coordinate chart: item ↦ vector.</li>
+    <li>A <strong>kernel</strong> (next lecture) is the table of inner products, or of pairwise products, of those vectors.</li>
+    <li>The 2024 finding is modest neighborhood overlap on a small gallery; later work shrinks the claim further toward coarse relational structure.</li>
+    <li>Naming the finding “Platonic” is a philosophical act, not a statistical one. We have not yet earned that word.</li>
+  </ol>
+</article>
+
+<!-- ===================== LECTURE II ===================== -->
+<article id="lecture-ii">
+  <h2 class="lecture">Lecture II — Gauge Freedom and the Shadows on the Cave Wall</h2>
+
+  <p>You know better than anyone that the same physical situation may be described in many coordinate systems. Rotate the axes; the inner products of vectors do not change. That is the simplest <strong>gauge freedom</strong>: a group of transformations that leave the observables alone and reshuffle only the descriptive scaffolding.</p>
+
+  <p>The same thing happens to representations.</p>
+
+  <h3>Kernels, said plainly</h3>
+
+  <p>Given a chart φ that sends each item <em>x</em> to a vector φ(<em>x</em>), form the table</p>
+  <blockquote><p>K(<em>x</em>, <em>y</em>) = ⟨φ(<em>x</em>), φ(<em>y</em>)⟩</p></blockquote>
+  <p>— the <strong>Gram matrix</strong>, or <strong>kernel</strong>, of the representation. Many modern “alignment” scores are functionals of two such tables: they ask whether K₁ and K₂ look alike. Mutual <em>k</em>-NN is a discrete cousin of the same idea: it asks whether the largest entries in each row of the two tables fall in the same places.</p>
+
+  <p>If I replace φ by U ∘ φ, where U is any orthogonal transformation of the ambient Euclidean space ℝᵈ — any rotation or reflection — then</p>
+  <blockquote><p>⟨Uφ(<em>x</em>), Uφ(<em>y</em>)⟩ = ⟨φ(<em>x</em>), φ(<em>y</em>)⟩</p></blockquote>
+  <p>for every pair. The kernel is unchanged. The whole continuous group O(<em>d</em>) is invisible to every score that sees only kernels. That is the <strong>orthogonal gauge freedom</strong> of Huh et al.’s setting.</p>
+
+  <h3>What Plato’s Lean file actually proves</h3>
+
+  <p>In the companion Lean development (file <code>PRH.lean</code>, theorem <code>cave_wall_non_identifiability</code>), the representations are maps into the <strong>integers</strong>, and the kernel is the ordinary product</p>
+  <blockquote><p>K(<em>x</em>, <em>y</em>) = φ(<em>x</em>) · φ(<em>y</em>).</p></blockquote>
+  <p>The theorem says: if φ₁ is not everywhere zero, then φ₂ := −φ₁ is a <em>distinct</em> map with <em>exactly the same</em> kernel; therefore every functional of the two kernels alone returns the same value on (Kφ₁, Kφ₂) as on (Kφ₁, Kφ₁).</p>
+
+  <p>That is correct. It is also only the discrete sign-flip {+1, −1} in one dimension — the group ℤ₂, not O(<em>d</em>). The dialogue’s prose sometimes speaks as if “any measure of agreement” could never tell “two worlds” apart. The formal theorem shows only that <strong>sign flip</strong> is invisible to kernel functionals in a one-dimensional integer toy. The third conjunct of the theorem — that every kernel-only score treats the pair as perfectly aligned — is nearly immediate once the kernels are equal as functions. A companion theorem, <code>hypothesis_underdetermines_world</code>, repeats the same ± construction at the level of the induced setoid.</p>
+
+  <p>So: the formalization is sound for what it states; the cave-wall rhetoric overclaims relative to Huh-style orthogonal non-identifiability.</p>
+
+  <h3>A second diagram — rotation leaves the table alone</h3>
+
+  <figure class="diagram" aria-label="Orthogonal rotation preserves inner products">
+    <svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" role="img">
+      <title>O(2) gauge freedom</title>
+      <!-- left axes -->
+      <line x1="40" y1="140" x2="280" y2="140" stroke="#c8bdb0"/>
+      <line x1="160" y1="40" x2="160" y2="240" stroke="#c8bdb0"/>
+      <text x="160" y="28" text-anchor="middle" font-family="Palatino, serif" font-size="14">φ : items → ℝ²</text>
+      <line x1="160" y1="140" x2="230" y2="90" stroke="#3d4f6f" stroke-width="2" marker-end="url(#arrow)"/>
+      <line x1="160" y1="140" x2="210" y2="190" stroke="#6b3f1f" stroke-width="2"/>
+      <text x="238" y="88" font-family="Palatino, serif" font-size="12" fill="#3d4f6f">φ(a)</text>
+      <text x="218" y="205" font-family="Palatino, serif" font-size="12" fill="#6b3f1f">φ(b)</text>
+      <!-- right axes -->
+      <line x1="360" y1="140" x2="600" y2="140" stroke="#c8bdb0"/>
+      <line x1="480" y1="40" x2="480" y2="240" stroke="#c8bdb0"/>
+      <text x="480" y="28" text-anchor="middle" font-family="Palatino, serif" font-size="14">U·φ (rotated ~40°)</text>
+      <line x1="480" y1="140" x2="535" y2="70" stroke="#3d4f6f" stroke-width="2"/>
+      <line x1="480" y1="140" x2="545" y2="175" stroke="#6b3f1f" stroke-width="2"/>
+      <text x="545" y="68" font-family="Palatino, serif" font-size="12" fill="#3d4f6f">Uφ(a)</text>
+      <text x="552" y="185" font-family="Palatino, serif" font-size="12" fill="#6b3f1f">Uφ(b)</text>
+      <text x="320" y="265" text-anchor="middle" font-family="Palatino, serif" font-size="13">⟨φ(a), φ(b)⟩ = ⟨Uφ(a), Uφ(b)⟩  ⇒  every kernel-only score unchanged</text>
+    </svg>
+    <figcaption>O(2) is a symmetry of the <em>observables</em>, not of the chart. In the Lean toy, the only “rotation” available is multiplication by −1 on ℤ — same moral, smaller group.</figcaption>
+  </figure>
+
+  <h3>Xin Li’s vacuity result (2026) — said as a physicist would</h3>
+
+  <p>A different non-identifiability appears in Xin Li, <em>Same-State Pairs Make One JEPA Proof of the Platonic Representation Hypothesis Vacuous</em> (arXiv:2611.16182, November 2026). I report it as the survey states it; I have not re-derived the paper here.</p>
+
+  <p>JEPA-style objectives reward a model for treating certain pairs of states as “the same place in the world.” In Balestriero and LeCun’s idealized <strong>same-state</strong> limit, Li shows that the induced “world kernel” collapses to the <strong>identity</strong>. Consequence: <strong>every</strong> centered, whitened state map is a global minimizer of the objective. The spectral-gap premise that was supposed to pin down a unique embedding (up to rotation) becomes unsatisfiable for <em>k</em> &lt; <em>d<sub>z</sub></em> − 1; two minimizers can even be orthogonal. Only a weaker, gap-free lower bound survives.</p>
+
+  <p>In laboratory language: the loss surface is so flat, under that idealization, that “finding the representation” no longer selects one chart. Degeneracy has swallowed uniqueness. That is objective-landscape collapse, not the ±1 toy, and not O(<em>d</em>) gauge. It belongs in any serious discussion of cave walls; it is present in <code>recent.md</code> and was absent from the dialogue I audited.</p>
+
+  <h3>What to carry forward</h3>
+  <ol>
+    <li>Kernel agreement never uniquely determines the chart: at least O(<em>d</em>) worth of freedom remains in the continuous case.</li>
+    <li>Plato’s Lean theorem correctly exhibits a miniature instance (sign flip) and must not be sold as the full gauge group.</li>
+    <li>Li’s JEPA vacuity is a third, sharper failure mode: when the objective itself fails to prefer one chart among many.</li>
+    <li>Shadows that agree can still be cast by many different arrangements of the puppets.</li>
+  </ol>
+</article>
+
+<!-- ===================== LECTURE III ===================== -->
+<article id="lecture-iii">
+  <h2 class="lecture">Lecture III — Finite Samples, the Third Man, and What a Machine Proof Proves</h2>
+
+  <p>Lean is a mechanical clerk. You state definitions and axioms; it checks that every inference step is an instance of an allowed rule. When it accepts a theorem, you know the <em>syntax</em> of the argument is sound relative to those axioms. You do not yet know that the theorem is deep, or that its name matches its content, or that the axioms are consistent. Einstein: think of it as a tireless graduate student who never invents a step, and never asks whether the problem was worth posing.</p>
+
+  <h3>What compiled (re-verified 11 December 2026)</h3>
+
+  <table>
+    <thead><tr><th>Item</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Lean version</td><td>4.36.0</td></tr>
+      <tr><td>Files</td><td><code>PRH.lean</code>, <code>PRH_Part2.lean</code> (standalone; no Mathlib)</td></tr>
+      <tr><td>Exit status</td><td>0 / 0</td></tr>
+      <tr><td><code>sorry</code></td><td>none</td></tr>
+      <tr><td>Custom axioms</td><td>none</td></tr>
+      <tr><td>Named theorems</td><td><strong>23</strong> (+ 1 <code>example</code>)</td></tr>
+      <tr><td>Kernel axioms used</td><td><code>propext</code>, <code>Quot.sound</code>; and, for one theorem, <code>Classical.choice</code></td></tr>
+    </tbody>
+  </table>
+
+  <p>That confirms the dialogue’s compile claim. It does <strong>not</strong> confirm “twenty-three theorems of Platonic Representation mathematics.”</p>
+
+  <h3>Three head-pieces, graded by content</h3>
+
+  <h4>A. <code>empirical_vs_eternal_gap</code> — true, nearly trivial, misnamed</h4>
+
+  <p><strong>What is proved.</strong> For every finite list <em>S</em> of natural numbers, and every φ₁ : ℕ → ℤ, there exists φ₂ that agrees with φ₁ on every pair drawn from <em>S</em>, yet differs at some unobserved <em>u</em> ∉ <em>S</em> (on the diagonal of the kernel). Construction: copy φ₁ on <em>S</em>; flip or reset it off <em>S</em>.</p>
+
+  <p><strong>What is not proved.</strong> Nothing about mutual <em>k</em>-NN, CKNNA, gallery densification, or null-calibrated CKA. Nothing about failure of finite Gram data to determine a global relational structure in the sense of You–Jang–Mo–Jung. The philosophical framing — “eternal,” “what always is,” <em>Republic</em> VII — is laid on top of a fact every student of infinitary mathematics already owns: <strong>a function on an infinite domain is not determined by its restriction to a finite set</strong>.</p>
+
+  <p><strong>Axiom note.</strong> This theorem depends on <code>Classical.choice</code> (as well as <code>propext</code> and <code>Quot.sound</code>). The dialogue’s note that only <code>propext</code> / <code>Quot.sound</code> appear is slightly inaccurate for this one result.</p>
+
+  <p><strong>Verdict.</strong> Keep the lemma; rename it; do not cite it as a bridge from WIT samples to τὸ ἀεὶ ὄν.</p>
+
+  <h4>B. <code>cave_wall_non_identifiability</code> — correct toy, overclaimed in prose</h4>
+
+  <p>We discussed this in Lecture II. Formal content: nonzero φ and −φ share a product kernel on a type <em>X</em> → ℤ. Philosophical temptation: “two worlds,” “any alignment score.” Resist the temptation.</p>
+
+  <h4>C. <code>third_man_infinite_regress</code> — the one with real weight</h4>
+
+  <p><strong>What is proved.</strong> Pack three classical premises into a structure <code>ThirdMan</code>:</p>
+  <ol>
+    <li><strong>One-over-Many</strong> — whenever many things are Large, there is one form they all partake in;</li>
+    <li><strong>Self-Predication</strong> — that form is itself Large;</li>
+    <li><strong>Non-Identity</strong> — the form is other than each thing that partakes in it</li>
+  </ol>
+  <p>— together with a total choice function <code>formOf</code> that assigns a form to every predicate, and a Large base object. Then the ℕ-indexed regress yields pairwise distinct Large forms: <em>m</em> &lt; <em>n</em> implies regress(<em>m</em>) ≠ regress(<em>n</em>). That matches <em>Parmenides</em> 132a–b’s “ἄπειρα τὸ πλῆθος” <em>as a consequence of those three premises</em>.</p>
+
+  <p><strong>Honest limitations.</strong></p>
+  <ol>
+    <li><code>formOf</code> is a <em>total</em> assignment of a form to every predicate — far stronger than “there is a Form of the Large.” Consistency of the structure is assumed, not shown; if <code>ThirdMan E</code> is unsatisfiable, the theorems are vacuously true.</li>
+    <li>The “infinite hierarchy” is a countable sequence of distinct objects with a successor. It shows: <em>given these three, you never stop</em>. It does not show that no weaker theory can terminate the regress.</li>
+    <li>The dialogue’s prose here is careful: it names the three premises and says the instrument “showed that something different must always appear.” That matches the Lean. <strong>No material overclaim.</strong></li>
+  </ol>
+
+  <p><strong>Verdict.</strong> Prefer this theorem, under its own name, when advertising the formalization.</p>
+
+  <h3>The rest of the ledger (briefly)</h3>
+
+  <table>
+    <thead><tr><th>Theorem</th><th>Assessment</th></tr></thead>
+    <tbody>
+      <tr><td><code>exaiphnes_switch</code></td><td>Genuinely neat discrete formalization of τὸ ἐξαίφνης (<em>Parm.</em> 156e): a Boolean flip on ℕ has a last-false / first-true step. <strong>Keep.</strong></td></tr>
+      <tr><td><code>skiagraphia_illusion</code></td><td>Solid toy: coarse-equal, fine-distinct sequences with controlled discrepancy.</td></tr>
+      <tr><td><code>knn_alignment_depends_on_k</code></td><td>On <code>Fin 3</code>, neighbors agree at one radius and disagree at another. The dialogue admits it “shows only that the verdict depends on the chosen scale.” Honest.</td></tr>
+      <tr><td><code>dialectic_hypothesis_rescue</code></td><td>Unique lift of a respectful predicate to a quotient — textbook.</td></tr>
+      <tr><td><code>strict_one_trivializes_kernel</code>, <code>contacts_one_fewer</code>, <code>nothing_appears_one</code>, <code>noema_dilemma</code></td><td>Near-tautologies or structure-field unpackings. Compile-statistics inflate mathematical weight.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>A third diagram — sample agreement, off-sample divergence</h3>
+
+  <figure class="diagram" aria-label="Finite sample underdetermination">
+    <pre class="pre-diagram">Natural numbers:  0  1  2  3  4  5  6  7  …
+Sample S:         ■  ■  □  □  □  □  □  □  …     (only 0,1 observed)
+
+φ₁ on S:          1  1
+φ₂ on S:          1  1     ← kernels agree on all pairs from S
+
+φ₁ off S:         …  …  1  1  1  1  1  …
+φ₂ off S:         …  …  0  0  0  0  0  …     ← disagree at u = 2
+
+Perfect agreement on the gallery ⇏ same map on the world.</pre>
+    <figcaption>What <code>empirical_vs_eternal_gap</code> actually shows: finite-sample underdetermination of a function ℕ → ℤ — not a theorem about mutual <em>k</em>-NN or about τὸ ἀεὶ ὄν.</figcaption>
+  </figure>
+
+  <h3>What a machine proof proves, and what it does not</h3>
+
+  <p>A verified Lean theorem proves that <strong>from the stated premises, by the stated rules, the conclusion follows</strong>. It does not prove that the premises are the right idealization of Plato, or of Huh et al., or of the cave. Colophon rhetoric that says “23 theorems, all verified” is true as engineering and misleading as mathematics. Grade the theorems by content; keep the Third Man and the Instant; demote the rest.</p>
+</article>
+
+<!-- ===================== LECTURE IV ===================== -->
+<article id="lecture-iv">
+  <h2 class="lecture">Lecture IV — Physical Bodies, Mathematical Concepts, and Why Agreement Is Not Platonism (1944)</h2>
+
+  <p>Now I open my own text.</p>
+
+  <p>In <em>Russell’s mathematical logic</em> (Schilpp 1944; the passage corresponding to p.&nbsp;137, and to CW&nbsp;II), after arguing that the vicious-circle principle in its first form applies only if one takes a <strong>constructivistic or nominalistic</strong> stand toward propositions, classes, and notions, I wrote:</p>
+
+  <blockquote>
+    <p>Classes and concepts may, however, also be conceived as real objects, namely classes as “pluralities of things” or as structures consisting of a plurality of things and concepts as the properties and relations of things existing independently of our definitions and constructions.</p>
+    <p>It seems to me that the assumption of such objects is quite as legitimate as the assumption of physical bodies and there is quite as much reason to believe in their existence. They are in the same sense necessary to obtain a satisfactory system of mathematics as physical bodies are necessary for a satisfactory theory of our sense perceptions and in both cases it is impossible to interpret the propositions one wants to assert about these entities as propositions about the “data,” i.e., in the latter case the actually occurring sense perceptions. Russell himself concludes in the last chapter of his book on <em>Meaning and Truth</em> (1940), though “with hesitation,” that there exist “universals,” but apparently he wants to confine this statement to concepts of sense perceptions, which does not help the logician.</p>
+  </blockquote>
+
+  <p>Four clauses matter. I shall walk them with you one by one.</p>
+
+  <h3>1. The split: classes and concepts</h3>
+
+  <p>I do not speak of a single heap called “mathematical objects.” I distinguish:</p>
+  <ul>
+    <li><strong>Classes</strong> — pluralities of things, or structures built from such pluralities;</li>
+    <li><strong>Concepts</strong> — properties and relations of things, existing <strong>independently of our definitions and constructions</strong>.</li>
+  </ul>
+  <p>Any report that collapses these into one phrase (“mathematical objects,” “objects of arithmetic”) has already blurred the text.</p>
+
+  <h3>2. The legitimacy analogy with physical bodies</h3>
+
+  <p>I say the assumption of such objects is <em>quite as legitimate</em> as the assumption of physical bodies, and that there is <em>quite as much reason</em> to believe in their existence. The comparison is one of <strong>epistemic standing</strong>, not of substance. Bodies are not Concepts; the point is that refusing Concepts while keeping bodies is an unstable economy.</p>
+
+  <h3>3. The decisive irreducibility-to-“data” clause</h3>
+
+  <p>This is the sentence that bears on the Platonic Representation Hypothesis.</p>
+
+  <p>In both cases — mathematics and sense perception — it is <strong>impossible</strong> to interpret the propositions one wants to assert about these entities as propositions about the “data”: in the perceptual case, the actually occurring sense perceptions.</p>
+
+  <p>Cross-modal neighborhood statistics — mutual <em>k</em>-NN on WIT samples, calibrated or not — are precisely propositions about <strong>data</strong> and about trained artifacts that process data. Even if fine-grained cross-modal convergence held without qualification, it would be explained by shared empirical distributions, shared physical projections of one world, and shared training objectives. All of that belongs on the <strong>physical bodies / data</strong> side of the 1944 analogy, not on the side of concepts existing independently of constructions.</p>
+
+  <h3>4. Russell’s foil in <em>Meaning and Truth</em> (1940)</h3>
+
+  <p>Russell, in the last chapter of that book, concludes “with hesitation” that there exist “universals,” but apparently confines the claim to concepts of sense perceptions — “which does not help the logician.” For a dialogue about whether <em>empirical</em> cross-modal agreement reaches the Forms, that foil is the closest neighbor the 1944 text offers. A report that omits it has not yet met the page.</p>
+
+  <h3>Anti-constructivist setting (not a free-standing slogan)</h3>
+
+  <p>The legitimacy passage sits inside the discussion of the vicious-circle principle. The strong form of that principle applies, I argued, only under a constructivistic or nominalistic attitude toward the objects of logic and mathematics. The move to classes and concepts as real is an <strong>anti-constructivist</strong> move. Torn from that frame, “indispensability” becomes a slogan. In context, it is a refusal to let the vicious-circle principle dictate ontology.</p>
+
+  <h3>Two opposite arrows</h3>
+
+  <figure class="diagram" aria-label="Two opposite explanatory arrows">
+    <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img">
+      <title>Being explains agreement; agreement does not climb to Forms</title>
+      <rect x="40" y="30" width="200" height="50" rx="6" fill="#efe6d8" stroke="#6b3f1f"/>
+      <text x="140" y="52" text-anchor="middle" font-family="Palatino, serif" font-size="13">WHAT IS</text>
+      <text x="140" y="70" text-anchor="middle" font-family="Palatino, serif" font-size="11" fill="#5a5045">classes / concepts as real</text>
+      <line x1="250" y1="55" x2="380" y2="55" stroke="#6b3f1f" stroke-width="2"/>
+      <polygon points="380,55 368,49 368,61" fill="#6b3f1f"/>
+      <text x="315" y="45" text-anchor="middle" font-family="Palatino, serif" font-size="11" fill="#6b3f1f">(A) explains ↓</text>
+      <rect x="390" y="30" width="210" height="50" rx="6" fill="#fffdf8" stroke="#3d4f6f"/>
+      <text x="495" y="52" text-anchor="middle" font-family="Palatino, serif" font-size="13">agreement among charts</text>
+      <text x="495" y="70" text-anchor="middle" font-family="Palatino, serif" font-size="11" fill="#5a5045">mutual k-NN, kernels, …</text>
+
+      <rect x="40" y="120" width="210" height="50" rx="6" fill="#fffdf8" stroke="#3d4f6f"/>
+      <text x="145" y="142" text-anchor="middle" font-family="Palatino, serif" font-size="13">agreement among charts</text>
+      <text x="145" y="160" text-anchor="middle" font-family="Palatino, serif" font-size="11" fill="#5a5045">empirical scores</text>
+      <line x1="260" y1="145" x2="390" y2="145" stroke="#a33" stroke-width="2" stroke-dasharray="6 4"/>
+      <polygon points="390,145 378,139 378,151" fill="#a33"/>
+      <text x="325" y="135" text-anchor="middle" font-family="Palatino, serif" font-size="11" fill="#a33">(B) does not climb</text>
+      <rect x="400" y="120" width="200" height="50" rx="6" fill="#f3e8e8" stroke="#a33"/>
+      <text x="500" y="142" text-anchor="middle" font-family="Palatino, serif" font-size="13">“there is a Form”</text>
+      <text x="500" y="160" text-anchor="middle" font-family="Palatino, serif" font-size="11" fill="#5a5045">inferred upward — blocked</text>
+    </svg>
+    <figcaption>Road (A) is the orientation of 1944. Road (B) is the temptation of PRH rhetoric. Statistical agreement among shadows does not climb road (B) into Platonism.</figcaption>
+  </figure>
+
+  <h3>I am not Plato’s pupil</h3>
+
+  <p>A likeness rule we keep (Rule 7): do not annex me as a disciple of the Academy on the shared word “Platonic.” I am not arguing for τὸ ἀεὶ ὄν as Plato’s Stranger does. I am arguing that certain objects of mathematics are as legitimate as physical bodies, and that propositions about them are not reducible to sense-data. Keep <strong>1944</strong> distinct from the 1964 Cantor-supplement language of “something like a perception.” The dialogue I audited kept that separation; so do these lectures.</p>
+
+  <h3>Final verdict, spoken slowly</h3>
+
+  <p>The Platonic Representation Hypothesis, as an empirical claim about trained networks, does <strong>not</strong> earn the word “Platonic” by the 1944 standard.</p>
+
+  <p>What it asserts is convergence of artifacts: that models across modalities learn similar neighborhood relations among data points. After Gröger’s null-calibration and Koepke’s gallery densification, even that claim shrinks toward coarse relational structure rather than metric geometry; and the flagship JEPA uniqueness argument turns vacuous in Li’s idealized same-state limit.</p>
+
+  <p>Even a perfected convergence would sit on the side of physical bodies and data in the 1944 analogy — shared world, shared projections, shared objectives — not on the side of concepts independent of constructions.</p>
+
+  <p><strong>Statistical agreement among shadows on the cave wall is not Platonism.</strong></p>
+</article>
+
+<section>
+  <h2 class="lecture">Afterword — How to revise the dialogue, if one revises</h2>
+  <ol>
+    <li>Open Schilpp 1944, p.&nbsp;137 (Paulson / CW&nbsp;II) and quote the three missing clauses: the classes/concepts split, the irreducibility-to-data sentence, and the <em>Meaning and Truth</em> foil.</li>
+    <li>Relabel or strengthen <code>cave_wall_non_identifiability</code> — state the ℤ₂ restriction, or lift the Lean to an O(<em>d</em>) action on ℝᵈ.</li>
+    <li>Demote the title of <code>empirical_vs_eternal_gap</code>; separate the finite-sample lemma from <em>Republic</em> VII.</li>
+    <li>Add Xin Li (and, if read, Balestriero &amp; LeCun) where the cave wall is discussed.</li>
+    <li>Grade the twenty-three Lean theorems by content in the Colophon; keep <code>third_man_infinite_regress</code> and <code>exaiphnes_switch</code> under those names.</li>
+  </ol>
+</section>
+
+<footer>
+  <p>End of the four lectures. Markdown companion: <code>LECTURES.md</code> in the same folder.</p>
+  <p>No file under <code>/workspace/plato-likeness/</code> was modified in preparing this edition.</p>
+</footer>
+
+</div>
+</body>
+</html>
